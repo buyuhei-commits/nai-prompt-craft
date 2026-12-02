@@ -1,0 +1,162 @@
+# NAI5 Prompt Craft (`nai-prompt-craft`)
+
+<p align="center">
+  <a href="README.md">简体中文</a> | <strong>English</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Version-v3.1.2-blue" alt="Version v3.1.2">
+  <img src="https://img.shields.io/badge/Target-NovelAI%20Diffusion%20V5%20%2F%20V4.5-purple" alt="NovelAI V5 / V4.5">
+  <img src="https://img.shields.io/badge/Standard-Agent%20Skills-green" alt="Agent Skills">
+  <img src="https://img.shields.io/badge/Launcher-Aaalice%20NAI%20Launcher-orange" alt="Aaalice NAI Launcher">
+  <img src="https://img.shields.io/badge/Python-Stdlib%20Only-lightgrey" alt="Python Stdlib Only">
+</p>
+
+A structured Agent Skill for **NovelAI Diffusion V5** (with **V4.5** compatibility) covering **director-style composition ideation, two-layer prompt compilation, precise character positioning & scale control, multi-character & comic panel continuity, reference-image reverse prompting, and surgical prompt debugging**.
+
+Built with progressive disclosure (a lean `SKILL.md` router + 9 orthogonal reference modules) and bundled with a **39,498-entry offline reference snapshot** plus a **zero-dependency Python toolchain** that integrates directly with **Aaalice NAI Launcher's** local tag databases.
+
+---
+
+## Key Features
+
+- **Three-Entry Routing + Two-Stage Director Gate (Human-in-the-Loop)**
+  - **Full Creation Mode** (vague theme/mood): Stage 1 defines a single focal point and proposes 2–3 thumbnail composition options differentiated by narrative perspective and emotional framing, then **hard-stops for your selection** (never rushing ahead to final tags in the same turn). Stage 2 compiles the chosen direction into NAI prompts.
+  - **Fast-Track Mode**: When composition/style is already settled or you ask for a direct prompt, skips Stage 1 and compiles straight to verified output.
+  - **Surgical Debug / Local Edit / Reverse Mode**: Locks untouched parts, applies minimal replacements, and never rewrites working sections.
+- **Two-Layer Strong-Skeleton Compilation & Translation Boundary**
+  - Art-theory vocabulary (Notan, 60-30-10, rule of thirds, San-Yuan perspective) stays strictly inside the planning phase. When compiling English prompts, the skill enforces **Layer 1: verified canonical Danbooru skeleton tags** (shot scale, camera/gaze, pose, core props/scene, lighting/medium) followed by **Layer 2: concise natural language** for spatial layout, contact/support, and light paths.
+  - Eliminates common "poison" and hallucinated tags caught against the live Danbooru/e621 catalog (such as nonexistent `medium shot`, `headshot` which means gunshot-to-the-head on Danbooru, `deformed` which means chibi, `over shoulder` which means carrying over a shoulder, and `blowing` which means mouth-blowing).
+- **Empirically Verified Character Position & Scale Control (Anti-"Detail Gravity" Formula)**
+  - Solves the classic NAI V5 dilemma where adding OC hairstyle/outfit details bloats a distant figure from 33% to 70% frame height, while deleting `Character 1` loses V5 `Custom` positioning:
+    1. For wide/distant/small-character shots (`< 45%` height), **drop `full body`** (an 800k-post portrait giant that overrides `wide shot`) and anchor the Base Prompt with `1.3–1.4::very wide shot, distant, scenery::`;
+    2. **Keep `Character 1` intact for V5 free-canvas `Custom` placement**, remove any `>1.0` positive weights inside it, and **down-weight the OC appearance/outfit block to `0.65–0.75::...::`**;
+    3. Strip camera-pulling micro-details (eye color, under-eye moles, eyelashes) and occluded footwear (e.g., socks/shoes hidden in tall grass);
+    4. Escalates cleanly to **color-block sketch + Img2Img** or **wide-shot base + localized Inpaint OC swap** when pixel-exact framing is required.
+- **9-Dimension Two-Tier Composition + Film & East Asian Art Translation**
+  - **4 Mandatory Chassis Items** (aspect ratio & spatial system, shot size & cropping tension, camera/observer POV & gaze, value/Notan key) + **1–2 Optional Visual Hooks** to prevent bloated "form-filling" prompts.
+  - Translates breathing-space rules (eye room, motion space, headroom), cinema blocking (clean/dirty single, depth & triangular blocking), and traditional Chinese composition (*Gaoyuan / Shenyuan / Pingyuan*, corner framing, *Yihe Liang'an*, *Zhezhi*, negative space & veil/reveal) into concrete NAI-renderable English descriptions.
+- **Three Color Modes & Narrative Anti-Bias Controls**
+  - Branches cleanly by genre: **Restricted Palette** (subtraction-based color control while avoiding the `monochrome` grayscale trap on color art), **Polychromatic Pop** (global vibrant tags stabilized by `thick outlines` and `high contrast`), and **Abstract / Constructivist** material focus.
+  - Counters NAI dataset priors (`-1::looking at viewer::`, `no humans`, `-1::simple background::`) and supports native Prompt Randomizer `||A|B|C||` for normal-step batch composition testing.
+- **Comic Panels, Cross-Page Continuity & Grayscale Conversion**
+  - Three-part comic Base Prompt (page spec → panel-by-panel shots → character continuity), position-based panel names, merged anonymous-hands containers, unframed foreground overlays, V5 free-canvas panel placement notes, and exact luminance-based monochrome / half-monochrome conversion.
+- **Strict Guardrails & User Ownership**
+  - **User-managed positive quality/score/meta/year tags**: Never auto-injects `masterpiece`, `best quality`, `year YYYY`, etc.; always reminds you to disable official Quality Tags (`no text`) whenever rendered text is required.
+  - **Unified numeric weights** (`1.2::xxx::` / `-1::xxx::`, including trailing-digit `, ::` protection to prevent noise explosions) and conflict-aware optional UC candidates.
+  - **Reference reverse-prompting**: Never puts original artist names into positive prompts, asks before including original art style, and strictly isolates per-image edits from unrelated future images.
+- **Dual Local Toolchain (Python Stdlib Only)**
+  - **Offline Reference Search** (`scripts/site_reference.py`): Queries 39,498 bundled codex entries across 13 collections, tutorials, and community notes directly from verified 4 MiB split archives in memory.
+  - **Local Tag Validation** (`scripts/tag_lookup.py` / `search_tags`): Read-only lookup against Aaalice NAI Launcher's Danbooru/e621, Chinese dictionary, and co-occurrence databases with alias resolution, typo detection, NAI whitelist recognition, and syntax linting (`unclosed_weight`, `digit_before_close`, `legacy_weight`, `unclosed_randomizer`, `text_colon`, `field_label`).
+
+---
+
+## Repository Layout
+
+```text
+.
+├── README.md                          # Chinese README (kept outside skill folder for packager allowlist)
+├── README.en.md                       # English README
+└── nai-prompt-craft/                  # Ready-to-install / ready-to-package Skill directory
+    ├── SKILL.md                       # Main entry: 3-entry router, 2-layer compiler, guardrails & index
+    ├── agents/
+    │   └── openai.yaml                # Agent interface metadata
+    ├── references/                    # 9 orthogonal on-demand reference modules
+    │   ├── syntax-and-fields.md       # Weights, single/multi-char fields, anti-bias UC, Randomizer, text, alpha, exact edits
+    │   ├── position-and-size.md       # Position & size control (anti-detail-gravity formula, V5 canvas, Img2Img/Inpaint)
+    │   ├── composition-and-craft.md   # 9-dim 2-tier staging, film/Chinese art translation, IP/OC, outfits, mirrors
+    │   ├── style-and-reverse.md       # 3 color modes, reverse-prompting rules, 5-layer style, monochrome luminance table
+    │   ├── comic-panels.md            # 3-part comic prompts, strict cross-page continuity, bubbles & spot color
+    │   ├── params-and-versions.md     # V5 Full / Curated / V4.5 capacities, V5 tags, params & legacy migration
+    │   ├── troubleshooting.md         # Surgical debug discipline, 20+ symptom fixes & pre-delivery checklist
+    │   ├── examples.md                # 8 real-world examples (all lint-verified against live Launcher DB)
+    │   └── tools-and-sources.md       # 13 offline codex books, tag DB validation & packaging rules
+    ├── scripts/
+    │   ├── site_reference.py          # Offline codex search & audit engine (stdlib only)
+    │   ├── tag_lookup.py              # Launcher local tag DB lookup, zh->en translate, co-occurrence & linter
+    │   └── package_skill.py           # Aaalice NAI Launcher archive builder & pre-export security check
+    └── assets/
+        ├── site-reference.parts.json  # Split-snapshot manifest & SHA-256 checksums
+        └── site-reference.zip.part*   # 4 MiB split archive parts (reassembled & verified in memory)
+```
+
+---
+
+## Installation & Packaging
+
+### Option 1: Import into Aaalice NAI Launcher (Recommended)
+
+1. Download the latest `nai-prompt-craft-v3.1.2-aaalice.zip` from **Releases** (or package it locally using Option 3 below).
+2. Open [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher) and import the ZIP archive in Skill Management (replace older versions rather than running two prompt-craft skills simultaneously).
+3. Inside Launcher's built-in assistant, tag checks run automatically via `search_tags`.
+
+### Option 2: Claude Code / Codex / Cursor / Antigravity & Other Agent Clients
+
+Copy the entire `nai-prompt-craft/` folder into your client's skills directory (preserving `nai-prompt-craft/SKILL.md` along with `references/`, `scripts/`, and `assets/`).
+
+- If Aaalice NAI Launcher is installed on the same machine, `scripts/tag_lookup.py` auto-discovers its read-only tag database; you can also point to it via `NAI_LAUNCHER_DATA` or `--data-dir`.
+- Without Launcher installed, all prompting, ideation, and offline codex search features still work normally (the assistant will clearly note when tag-DB validation is skipped).
+
+### Option 3: Repackage After Customization
+
+From inside `nai-prompt-craft/` (Python 3.10+, no external packages required):
+
+```bash
+python -X utf8 scripts/package_skill.py
+```
+
+This validates the `SKILL.md` versioned frontmatter, strict file allowlist, LF-only line endings, PrivateDataGuard-compatible absolute-path & credential checks, snapshot SHA-256 integrity, and ZIP CRC, producing `nai-prompt-craft-vX.Y.Z-aaalice.zip` next to the skill directory.
+
+> **Note**: Keep `README.md` and `README.en.md` outside `nai-prompt-craft/` (at the repository root) so `package_skill.py`'s allowlist check remains clean.
+
+---
+
+## Example Prompts to Trigger the Skill
+
+- **Full Creation Mode (Two-Stage Director Gate)**
+  > "Design an illustration of a girl watching the sunset on a school rooftop after class. Give me 3 composition options with distinct moods and camera angles first."
+- **Fast-Track Compilation**
+  > "Direct prompt: wide shot of a meadow with billowing white bedsheets on a diagonal clothesline, small girl (~1/3 frame height) at lower center-right hugging a pillow with eyes closed, keep my OC outfit without zooming in."
+- **Reference-Image Reverse Prompting**
+  > "Reverse-prompt this image for NovelAI V5 without original artist tags." *(The assistant will ask whether to include the original art style before delivering the final prompt.)*
+- **Surgical Debug**
+  > "The layout and lighting from the last generation are great, except she keeps staring at the camera and her hair looks too grey. Fix only those two issues without touching the rest."
+
+---
+
+## CLI Utilities Quick Reference
+
+Run inside `nai-prompt-craft/`:
+
+```bash
+# Offline codex lookup (poses, outfits, compositions, or artist references when explicitly requested)
+python -X utf8 scripts/site_reference.py summary
+python -X utf8 scripts/site_reference.py search "滑冰" --book raven_composition
+python -X utf8 scripts/site_reference.py search --book raven_composition --id raven_composition-3062 --full
+python -X utf8 scripts/site_reference.py audit
+
+# Local Launcher tag DB validation & lookup
+python -X utf8 scripts/tag_lookup.py meta
+python -X utf8 scripts/tag_lookup.py lint --file draft.txt
+python -X utf8 scripts/tag_lookup.py zh "过膝袜"
+python -X utf8 scripts/tag_lookup.py tag "thighhighs"
+python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
+```
+
+---
+
+## Changelog Highlights
+
+- **`v3.1.2`**: Codified the empirically verified **Anti-Detail-Gravity 4-step formula** for wide/distant small-character shots (drop `full body`, boost `1.3–1.4::very wide shot, distant, scenery::`, keep `Character 1` for V5 `Custom` placement while down-weighting OC tags to `0.65–0.75::...::`, and strip micro-face & occluded footwear tags); added wide-base + Inpaint OC-swap workflow, `wind` vs `blowing` disambiguation, and verified Example 4.
+- **`v3.1.1`**: Enforced **two-layer strong-skeleton compilation** and Stage-1 commitment checks in Stage 2; audited all 257 inline tags against live Launcher DB and removed `headshot` (gunshot), `deformed` (chibi), `medium shot`, `vn bg`, and medium aliases; added `unclosed_randomizer` detection to `tag_lookup.py`.
+- **`v3.1.0`**: Introduced three-entry routing & hard-stop two-stage director gate, 9-dimension two-tier composition staging, film blocking & Chinese traditional composition entity translation tables, three genre-routed color modes (with `monochrome` color-art warning), narrative anti-bias controls, and Prompt Randomizer `||A|B||` support.
+- **`v3.0.0`**: Major architectural slim-down (18 bloated docs / 225 KB → 10 clean orthogonal modules); added dedicated [position-and-size.md](nai-prompt-craft/references/position-and-size.md) guide, IP vs OC redlines, monochrome/half-monochrome luminance table, conflict-aware UC stripping, and V5 `alpha transparency` support.
+
+---
+
+## References & Acknowledgements
+
+- [NovelAI Official Documentation](https://docs.novelai.net/)
+- [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher)
+- [QuickTagCloud Public Codex Snapshot](https://novelai.quicktagcloud.com/)
+- Methodological inspiration & cross-calibration: [Miint-Sunny/nai5-prompting](https://github.com/Miint-Sunny/nai5-prompting), [1756141021/tag-skill](https://github.com/1756141021/tag-skill), and [nevertoday/350-layout-compositions](https://github.com/nevertoday/350-layout-compositions)
