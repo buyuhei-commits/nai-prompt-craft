@@ -32,6 +32,10 @@
 | **画面文字缺失或拼错** | 官网 Quality Tags 开着（隐藏 `no text`）；手写 UC 含 `text`/`logo`；用了 `Text:` 冒号 | 提醒关闭官网 Quality Tags；删 UC 里的 `text` 和 `logo`；句中用双引号绑定载体与双维位置，末尾写 `Text"文案",`（无冒号） |
 | **水墨留白被填满 / 网点质感消失** | 官网 UC 预设开了 Heavy / Human Focus（隐藏含 `negative space, blank page, halftone, screentone`） | 提醒将 UC 预设换为 `Light` 或 `None`；删手写 UC 冲突项 |
 | **旧相纸 / CRT 画面太干净** | 通用 UC 排除了 `lowres, jpeg artifacts, blurry, scan artifacts, film grain` | 按介质目标撤除对应 UC 项，预设改 `None` |
+| **图底融合 / 纯平图形总长出立体阴影、黑描边或杂物** | 误写了光线路径/边缘光；低频机制词（如 `blending`）权重过弱；开了 Heavy UC 或 Standard Quality Tags | 撤掉立体光影词；对核心机制词块开单块高权（`2.0–4.0`）+ 末尾负权剥离（`-1.5::soft shading, cel shading, gradient::` 或仅压 `black outline, dark shadow`）；UC 换 `Light`/`None`，按需降级或关闭 Quality Tags |
+| **实拍照片混搭 2D / 粗粝拼贴海报被磨成光滑动漫 CG** | 误写统一环境光与电影调色；Quality Tags 把质感拉滑；Heavy UC 暗杀 `film grain, halftone, blurry`；误用 `2d`/`real life insert` | 分层独立写材质、不写统一打光；关闭或降级 Quality Tags + UC 切 `None`；删 `2d`（画师 `nidy`）与 `real life insert`，实拍底改用 `photo background, real world location, mixed media` |
+| **错位借位 / 2D 裁切窗被脑补成 3D 实物，或多点对齐总飘** | 未声明平面印刷/无厚度蒙版；毫米级几何对齐超出纯 T2I 稳态 | 句中写死平面图形/2D 蒙版与精确对齐部位，必要时负权排除真实实物；反复飘移时果断改用底图或平涂色块草图走 `Img2Img` / 局部 `Inpaint` |
+| **加了某低频概念词后突然串出无关画风、角色或怪元素** | 踩中伪装成普通词的画师标签或受污染共现词（如 `2d`、`fuchsia`、`collage`、`triangle`、`heart`、`crop`） | 立刻用 `tag_lookup.py tag` 与 `related`（或 `search_tags` `suggest`）核查分类与共现，替换为干净词或自然语言 |
 | **角色自带光环在 UC 里去不掉** | 角色标签先验压过普通 UC | 撤掉 UC 同名词，在主串末尾改用正向负权重 `-1::halo::`（必要时 `-2`）+ 可见结果句 `Nothing floats above her head.` |
 | **闭眼角色强行睁眼** | 写了 `closed eyes` 又保留了视线词或瞳色 | 删除 `looking at *` 与瞳色词（包括设定里原有的瞳色） |
 | **画面过饱和 / 边缘发脆** | Guidance 过高、多处高权重或对比词叠加 | 降低 Guidance 至 `5.0~5.5`；撤掉非核心权重；必要时再试调高 Rescale |
@@ -44,11 +48,10 @@
 
 交付前快速扫一遍适用项（只在内部自检，不把清单贴进回复）：
 
-- **范围与反推**：未携带无关旧图的删改或负面；反推已排原画师名，原画风已获用户选择（未选已停下询问）。
+- **范围与反推**：未携带无关旧图的删改或负面；反推已排原画师名、水印与作者署名，原画风已获用户选择（若含结构级渲染机制已在询问中说明）。
 - **字段与人数**：人数词只在主串最前出现一次；单人无动物按需用 `solo`，多人绝不用 `solo`；角色栏只写不带数字的 `girl`/`boy`/`other`，未把完整外貌两边重复抄；多人时角色框从左到右编号且动作归属清楚。
-- **画面与防冲突**：景别只选 1 个且能拍到写到的部位（有脚/鞋/坐地用 `full body`）；机位上下/左右不打架；无 `fully visible` 类废话；表情落到嘴/眼动作，闭眼无视线词和瞳色；每只手同一时刻只做一件事；纯风景已写 `no humans`；偷拍/叙事感已处理默认 `looking at viewer` 偏置。
-- **翻译边界与色彩**：英文串中无残留画论空词（如 `rule of thirds`、`60-30-10`、`notan`、`S-curve`）；彩色画面未误用 `monochrome`；未自行编造未经验证的 `artist:` 标签。
-- **骨架与导演核对**：五类强骨架（景别/机位视线/体位/核心场景/主光向与媒介）均已落成规范 Danbooru Tag（禁用 `medium shot`、`headshot`、`vn bg`、`deformed` 等伪词/毒词）；阶段一承诺的画幅、冷暖色与核心抓手已全部落地英文串无遗漏。
-- **位置与大小**：远景/环境主导/小人物（<45% 高）已删 `full body`、主串用高权远景骨架，并**保留 `Character 1` 控位但对外观整体降权 `0.65–0.75::...::`**（无 `>1.0` 正权重）；已剥离微距瞳色/泪痣/睫毛与被高草/前景遮挡的鞋袜；已在 `补充:` 给 V5 自由画布点位，需要像素级锁定时提示草图 Img2Img 或底图 Inpaint 换 OC。
-- **语法与开关**：权重统一 `1.2::xxx::` 且全部闭合、数字结尾前加逗号 `, ::`；无自动正向 quality/score/meta/year；有字已写双引号载体 + 末尾 `Text"文案",`（无冒号）并提醒关 Quality Tags；漫画/多视图/留白已提醒 UC 预设改 `Light`/`None`；多人 UC 已删 `extra characters`。
-- **格式与校验**：栏名写在代码块外，块内纯净可直接复制，普通插画每行末尾带逗号；已执行 `tag_lookup.py lint` 或 `search_tags`（不可用时如实说明未校验）。
+- **按需编译与 5 条惯性自检**：五类骨架按当前意图按需启用，未给纯平融合/媒介割裂/抽象画面强塞冲突的立体光影或统一色调；已对照 NAI 五条默认惯性（抢镜居中 / 立体线稿 / 商业精修统一 / 填满修补 / 3D 实体化）做减法、负权与开关检查；景别只选 1 个且与可见部位一致；闭眼无视线词和瞳色；纯景补 `no humans`。
+- **翻译边界与毒词排雷**：英文串中无残留画论空词（如 `rule of thirds`、`60-30-10`、`notan`、`S-curve`）；已规避已知毒词与共现雷（`monochrome` 彩图误用、`2d`、`fuchsia`、`real life insert`、`collage` 高权、`triangle` 人像高权、`heart`、`crop`、`headshot`、`deformed`、`medium shot`、`vn bg`、`over shoulder`、`blowing`）；阶段一承诺已全部落地无遗漏。
+- **位置大小与高权红线**：远景/小人物（<45% 高）已删 `full body`、主串用高权远景骨架，并**保留 `Character 1` 控位但对外观整体降权 `0.65–0.75::...::`**；低频核心机制高权（`1.8–4.0`）仅放行最多 1 块且未滥用于外貌穿搭；依赖毫米级对齐或像素锁定时已提示草图 Img2Img / Inpaint。
+- **语法与开关**：权重统一 `1.2::xxx::` 且全部闭合、数字结尾前加逗号 `, ::`；无自动正向 quality/score/meta/year；有字或去商业精修感时已提醒关/降 Quality Tags；大留白/网点/粗纸印刷/漫画已提醒 UC 预设改 `Light`/`None`；多人 UC 已删 `extra characters`。
+- **格式与校验**：栏名写在代码块外，块内纯净可直接复制，普通插画每行末尾带逗号；已执行 `tag_lookup.py lint`（低频词辅以 `tag`/`related`）或 `search_tags`（不可用时如实说明未校验）。

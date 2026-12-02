@@ -17,9 +17,13 @@
 ### 权重避坑铁律
 1. **必须闭合 `::`**：漏写闭合 `::` 会让该权重一直作用到下一个权重开头或整串结尾。
 2. **数字结尾紧贴 `::` 必须加逗号**：如画师名 `na_tarapisu153`、`year 2024`，写成 `2::artist:na_tarapisu153::` 会被引擎误读为 `153::` 新权重，直接把整张图炸成彩色噪点！**必须写成 `2::artist:na_tarapisu153, ::`**（加逗号比空格更稳）。
-3. **默认不滥加权，但善用角色框降权控远景大小**：新写内容默认保持原权重；仅在核心构图、关键动作、超现实机制或实图反馈效果不足时针对性加权（常规 1.15–1.45，复杂关键块 1.45–1.7）。**在远景/环境主导小人物图中，保留 `Character 1` 控位的同时，去掉角色框内所有 `>1.0` 正权重并整体降权 `0.65–0.75::...::`**，可防止穿搭细节把镜头强行拉近（详见 `position-and-size.md`）。不要用堆高权重掩盖词义冲突或角色分区错误。
-4. **负权重的两种实用场景**：
+3. **分层权重准入红线（不滥加权，但该推时敢推）**：
+   - **常规外貌、穿搭与高频场景词**：默认保持 `1.0`；仅在关键动作、核心构图或实图反馈不足时小幅微调（`1.15–1.5`），**严禁对发色/衣物/常规物体滥开高权**。
+   - **远景/小人物角色框降权**：预期人物高度 `< 45%` 时，保留 `Character 1` 控位，去掉框内所有 `>1.0` 正权重并将外貌穿搭整体降权 **`0.65–0.75::...::`**（详见 `position-and-size.md`）。
+   - **低频核心机制词单块高权放行（`1.8–4.0::...::`）**：仅当同时满足“撞上下方 NAI 默认惯性”且“决定画面成立的核心机制/媒介词在词库中贴数偏低（如几十～数千帖，如 `blending` / `optical illusion` / `pop art` / `gouache (medium)` 等）或实图明显压不住惯性”时放行；**整串最多只对 1 个核心机制词块开高权**，且必须优先配合减法（撤除冲突默认描写）与负权重，绝不用高权硬刚自己写进去的冲突词。
+4. **负权重的三种实用场景**：
    - **定向移除**：`-1::halo::`（角色标签自带特征如光环常压过 UC，实测在主串末尾用正向负权重 + 一句可见结果如 `Nothing floats above her head.` 比单纯放 UC 更有效；不够时加深至 `-2` 或 `-3`）。
+   - **剥离冲突默认渲染**：画面要纯平无阴影时 `-1.5::soft shading, cel shading, gradient::`（无线稿再加 `lineart`）；要保柔彩渐变只去黑线暗影时 `-1.5::black outline, thick outlines, dark shadow::`；要对抗光滑商业二次元渲染时 `-1.5::anime coloring, glistening hair, photorealistic, 3d::`。
    - **概念反转**：白底虚空用 `-1::simple background::`；画面发灰缺色用 `-1::monochrome::`。
    - **不在 UC 里随便写负权重**，以免造成双重反向。
 
@@ -95,12 +99,14 @@ girl, <右侧角色规范名或外貌锚点>,
 
 ## 三、质量词、UC 冲突清理与隐藏开关
 
-### 1. 正向质量词
+### 1. 正向质量词与 Quality Tags 开关分流
 - **默认不写**：官网 Quality Tags 开关默认开启，会自动在主串末尾附加：
   - V5 Standard：`very aesthetic, masterpiece, no text`
   - V5 Light：`very aesthetic, amazing quality, no text`
 - **用户明确要求手写质量词时**：放主串所有画面描述之后（无字用 `very aesthetic, masterpiece, no text`，有字去掉 `no text`），并在 `补充:` 提醒关闭官网 Quality Tags 开关避免重复叠加。
-- **画面需要出现任何文字时**：必须在 `补充:` 提醒用户**关闭官网 Quality Tags 开关**（防止隐藏的 `no text` 吞字）。
+- **何时必须在 `补充:` 提醒关闭或降级 Quality Tags**：
+  1. **画面需要出现任何可读文字时**：**必关**（防隐藏 `no text` 吞字）；
+  2. **画面明确对抗“光滑商业动漫精修感”时**（如极简纯平图底融合、粗粝实拍照片混搭、原始抽象、水粉点彩/版画/涂鸦/旧印刷拼贴）：提示用户尝试**关闭或降为 Light**，防止 Standard 把画面强行拉回圆滑精修立体动漫 CG。
 
 ### 2. UC（Undesired Content）候选与冲突清理表
 - 默认不主动输出 UC；用户要求 UC、要求全年龄（最前加 `nsfw`）或提供旧 UC 时才输出。
@@ -114,20 +120,26 @@ girl, <右侧角色规范名或外貌锚点>,
 | :--- | :--- | :--- |
 | **多人图 / 漫画 / 多视图** | `extra characters`（权重高的 `extra characters` 会直接和 `2girls`/`3girls` 打架） | 漫画/多视图提醒将 Heavy / Human Focus / Furry Focus 换为 **Light 或 None**（预设隐藏含 `multiple views`、`comic`、`halftone`、`screentone`） |
 | **画面有可读文字 / 招牌 / 徽记** | `text`、`logo` | 主体就是 logo/徽记时提醒避开 Heavy / Human Focus；同时必提醒**关闭 Quality Tags** |
-| **水墨 / 极简大留白 / 空白页** | `negative space`、`blank page`、`simple background` | 提醒将 Heavy / Human Focus 换为 **Light 或 None**（含 `negative space, blank page`） |
-| **网点漫画 / 印刷拼贴 / 纸纹** | `halftone`、`screentone`、`dithering`、`film grain` | 提醒避开 Heavy / Human Focus |
-| **旧相纸 / CRT 故障 / 刻意噪点** | `lowres`、`jpeg artifacts`、`blurry`、`scan artifacts`、`film grain`（按需逐项撤除） | 提醒选择 **None** |
+| **大留白 / 极简纯底 / 图底融合 / 未完成** | `negative space`、`blank page`、`simple background`、`unfinished` | 提醒将 Heavy / Human Focus 换为 **Light 或 None**（隐藏含 `negative space, blank page`） |
+| **网点漫画 / 拼贴海报 / 粗纸印刷** | `halftone`、`screentone`、`dithering`、`film grain`、`negative space`、`blank page` | 提醒选择 **None**（Heavy / Human Focus 几乎全线暗杀上述质感） |
+| **旧相纸 / 实景抓拍 / CRT 故障 / 刻意噪点** | `lowres`、`jpeg artifacts`、`blurry`、`scan artifacts`、`film grain`（按需逐项撤除） | 提醒选择 **None** |
 | **动态模糊 / 浅景深** | `blurry`、`motion blur`（若压掉所需效果） | — |
 
-### 3. 叙事级「反默认偏置」控制（对抗训练集惯性）
-NovelAI 训练集存在很强的默认惯性（人物爱直盯镜头、背景偷懒变白、纯风景里硬塞二次元女孩）。与其在正面死堆形容词，不如直接用反偏置控住：
+### 3. NAI 五条顽固默认惯性打勾自检（`IF 撞上 → THEN 执行`）
+无需给画面贴“常规/抽象”题材标签。编译前只需拿当前画面逐条核对是否撞上以下 **5 条模型固定惯性**——**撞哪条就执行哪条，没撞就跳过**（先配合词库 `tag`/`related` 看核心词贴数与共现）：
 
-| 模型常见惯性 | 叙事/构图意图 | 推荐控制方式 |
+| 撞上哪条 NAI 默认惯性 | 典型症状 | 直接执行的调控动作（`THEN`） |
 | :--- | :--- | :--- |
-| 人物默认直视镜头 | 电影偷拍感、旁观叙事、专注做某事 | 正面写具体视线落点（`looking away` / `looking down` / `looking at object`）；仍频繁看镜头时，用正向负权重 `-1::looking at viewer::` 或在 UC 候选加入 `looking at viewer` |
-| 背景偷懒变空白/纯色 | 需要完整饱满的环境叙事 | 补清具体环境道具，必要时主串末尾加正向负权重 `-1::simple background::` |
-| 纯风景/静物/抽象画硬塞人物 | 绝对无人画面 | 主串最开头显式写 `no humans`，不建角色栏；必要时 UC 候选加 `1girl, people` |
-| 角色自带先验元素去不掉（如光环） | 指定移除该元素 | 优先主串末尾正向负权重 `-1::halo::`（必要时 `-2`）+ 可见结果句，撤掉 UC 同名词 |
+| **① 抢镜居中惯性** | 远景小人被放大、人物爱直盯镜头、纯景硬塞二次元女孩 | 远景 `<45%` 删 `full body` + 抬远景骨架 + 角色框整体降权 `0.65–0.75`；不看镜头写具体视线落点或 `-1::looking at viewer::`；纯景最前写 `no humans` 不建角色栏；去自带特征用 `-1::halo::` + 可见结果句 |
+| **② 立体线稿惯性** | 要纯平/图底融合/剪影/无描边，却自动长出立体阴影和黑线稿 | **跳过“光线因果路径/边缘光/投影”编译**；按需在末尾精准负权剥离（纯平无影用 `-1.5::soft shading, cel shading, gradient::`；保留柔彩渐变仅去暗影黑线用 `-1.5::black outline, thick outlines, dark shadow::`） |
+| **③ 商业精修统一惯性** | 要媒介割裂（如实拍+纸片人）、粗粝印刷、原始抽象/点彩/涂鸦，却被修成光滑统一商业 CG | **严禁写统一环境光与电影调色**，分层各自描写材质；对低频核心机制词块按红线放行单块高权（`1.8–4.0`），按需负权压 `-1.5::anime coloring, glistening hair, 3d::`；在 `补充:` 提醒**关闭或降级 Quality Tags** |
+| **④ 填满修补惯性** | 要大留白、极简纯底、未完成、网点、纸纹、胶片颗粒或实拍虚焦，却被自动填满磨平 | 核对上表官方 UC 隐藏项，在 `补充:` 提醒将 Heavy / Human Focus 切为 **`Light` 或 `None`**，并删手写 UC 冲突项（反之背景偷懒变白时写 `-1::simple background::`） |
+| **⑤ 3D 实体化惯性** | 要把平面印刷/涂绘图案拿来做借位错视，或用 2D 几何裁切窗/平面滤镜，却被脑补成真 3D 实物或立体棱镜 | 句中明确写死它是**平面印刷/涂绘图形或 2D 裁切蒙版**（无投影无厚度）+ 精准对齐部位，必要时负权排除真实实物；若成败依赖**毫米级跨层几何对齐**，在 `补充:` 坦诚提示纯 T2I 抽卡波动，并给底图/色块草图 `Img2Img` 或局部 `Inpaint` 路线 |
+
+#### 调控颗粒度微对照（仅演示减法与精准剥离手法，严禁复用示例具体意象）
+- **撞上 ②（纯平融合误补光影）**：~~`blending, rim light, soft shading, sunset glow`~~ → `3::blending::, 1.5::no lineart, flat color, black background::, ... -1.5::soft shading, cel shading, gradient, lineart::`（撤掉立体光影、单块高权配负权）
+- **撞上 ② 的局部灰区（需保柔彩通透、只去黑描边暗影）**：~~`-1.5::soft shading::`~~ → 保留柔和渐变描写，仅负权压 `-1.5::black outline, thick outlines, dark shadow::`（绝不一刀切删掉所需柔彩）
+- **撞上 ③+⑤（媒介割裂误写统一打光）**：~~`anime girl on street, cinematic lighting`~~ → `photo background, mixed media` + 分别写“实拍照片背景的自然虚焦”与“扁平 2D 人物的简单平涂”，不写统一环境光，并提醒关 Quality Tags / UC 切 Light 或 None。
 
 ### 4. Prompt Randomizer 批量试构图语法（`||A|B|C||`）
 当用户想基于一套稳定底稿、用正常步数一次性批量抽卡对比不同机位、景别或光线时（远优于“压低步数跑糊图”），可使用 NovelAI 原生随机选项语法：

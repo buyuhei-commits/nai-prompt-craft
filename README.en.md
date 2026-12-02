@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v3.1.2-blue" alt="Version v3.1.2">
+  <img src="https://img.shields.io/badge/Version-v3.2.0-blue" alt="Version v3.2.0">
   <img src="https://img.shields.io/badge/Target-NovelAI%20Diffusion%20V5%20%2F%20V4.5-purple" alt="NovelAI V5 / V4.5">
   <img src="https://img.shields.io/badge/Standard-Agent%20Skills-green" alt="Agent Skills">
   <img src="https://img.shields.io/badge/Launcher-Aaalice%20NAI%20Launcher-orange" alt="Aaalice NAI Launcher">
@@ -24,9 +24,10 @@ Built with progressive disclosure (a lean `SKILL.md` router + 9 orthogonal refer
   - **Full Creation Mode** (vague theme/mood): Stage 1 defines a single focal point and proposes 2–3 thumbnail composition options differentiated by narrative perspective and emotional framing, then **hard-stops for your selection** (never rushing ahead to final tags in the same turn). Stage 2 compiles the chosen direction into NAI prompts.
   - **Fast-Track Mode**: When composition/style is already settled or you ask for a direct prompt, skips Stage 1 and compiles straight to verified output.
   - **Surgical Debug / Local Edit / Reverse Mode**: Locks untouched parts, applies minimal replacements, and never rewrites working sections.
-- **Two-Layer Strong-Skeleton Compilation & Translation Boundary**
-  - Art-theory vocabulary (Notan, 60-30-10, rule of thirds, San-Yuan perspective) stays strictly inside the planning phase. When compiling English prompts, the skill enforces **Layer 1: verified canonical Danbooru skeleton tags** (shot scale, camera/gaze, pose, core props/scene, lighting/medium) followed by **Layer 2: concise natural language** for spatial layout, contact/support, and light paths.
-  - Eliminates common "poison" and hallucinated tags caught against the live Danbooru/e621 catalog (such as nonexistent `medium shot`, `headshot` which means gunshot-to-the-head on Danbooru, `deformed` which means chibi, `over shoulder` which means carrying over a shoulder, and `blowing` which means mouth-blowing).
+- **Intent-Driven Two-Layer Compilation + 5-Inertia Prior Checklist (No Rigid Creative Templates)**
+  - Art-theory vocabulary stays strictly inside the planning phase. When compiling English prompts, the skill anchors **verified canonical Danbooru skeleton tags** first and adds concise natural language for layout, contact, and geometry—**strictly on-demand, intentionally omitting conflicting defaults** (such as 3D lighting paths for flat negative-space blending, or unified lighting for deliberately split 2D-on-photo media).
+  - Instead of fragile "conventional vs. abstract" taxonomies or rigid genre recipes, every prompt is checked against **5 fixed NovelAI dataset inertias** (camera-hogging/centering, automatic 3D lineart/shading, commercial-polish harmonization, blank/grain fill-in, and 3D-objectifying flat graphics)—triggering surgical subtraction, targeted negative weights, `Quality Tags` / `UC Preset` switches, and a **single-block high-weight gate (`1.8–4.0`)** strictly for low-post core mechanism tags.
+  - Uses live tag post-count & co-occurrence checks (`tag` / `related` / `suggest`) plus an empirically verified Danbooru poison-tag & co-occurrence trap table (catching `2d` = artist `nidy`, `fuchsia` = artist tag, `real life insert` = self-insert 4koma, `collage` / `triangle` co-occurrence pollution, `crop` = riding crop, `headshot`, `deformed`, `over shoulder`, and `blowing`).
 - **Empirically Verified Character Position & Scale Control (Anti-"Detail Gravity" Formula)**
   - Solves the classic NAI V5 dilemma where adding OC hairstyle/outfit details bloats a distant figure from 33% to 70% frame height, while deleting `Character 1` loses V5 `Custom` positioning:
     1. For wide/distant/small-character shots (`< 45%` height), **drop `full body`** (an 800k-post portrait giant that overrides `wide shot`) and anchor the Base Prompt with `1.3–1.4::very wide shot, distant, scenery::`;
@@ -62,10 +63,10 @@ Built with progressive disclosure (a lean `SKILL.md` router + 9 orthogonal refer
     ├── agents/
     │   └── openai.yaml                # Agent interface metadata
     ├── references/                    # 9 orthogonal on-demand reference modules
-    │   ├── syntax-and-fields.md       # Weights, single/multi-char fields, anti-bias UC, Randomizer, text, alpha, exact edits
+    │   ├── syntax-and-fields.md       # Weight gate, 5-inertia checklist, single/multi-char fields, UC, Randomizer, text, exact edits
     │   ├── position-and-size.md       # Position & size control (anti-detail-gravity formula, V5 canvas, Img2Img/Inpaint)
     │   ├── composition-and-craft.md   # 9-dim 2-tier staging, film/Chinese art translation, IP/OC, outfits, mirrors
-    │   ├── style-and-reverse.md       # 3 color modes, reverse-prompting rules, 5-layer style, monochrome luminance table
+    │   ├── style-and-reverse.md       # 3 color modes, reverse-prompting & structural-mechanism gray zone, poison/co-occurrence trap table, monochrome table
     │   ├── comic-panels.md            # 3-part comic prompts, strict cross-page continuity, bubbles & spot color
     │   ├── params-and-versions.md     # V5 Full / Curated / V4.5 capacities, V5 tags, params & legacy migration
     │   ├── troubleshooting.md         # Surgical debug discipline, 20+ symptom fixes & pre-delivery checklist
@@ -86,7 +87,7 @@ Built with progressive disclosure (a lean `SKILL.md` router + 9 orthogonal refer
 
 ### Option 1: Import into Aaalice NAI Launcher (Recommended)
 
-1. Download the latest `nai-prompt-craft-v3.1.2-aaalice.zip` from **Releases** (or package it locally using Option 3 below).
+1. Download the latest `nai-prompt-craft-v3.2.0-aaalice.zip` from **Releases** (or package it locally using Option 3 below).
 2. Open [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher) and import the ZIP archive in Skill Management (replace older versions rather than running two prompt-craft skills simultaneously).
 3. Inside Launcher's built-in assistant, tag checks run automatically via `search_tags`.
 
@@ -147,6 +148,7 @@ python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 
 ## Changelog Highlights
 
+- **`v3.2.0`**: Replaced rigid genre-template assumptions with **Intent-Driven Two-Layer Compilation + a 5-Inertia Prior Checklist** (centering/detail-gravity, 3D lineart/shading, commercial-polish harmonization, negative-space/grain fill-in, and 3D-objectification of flat graphics), seamlessly handling figure-ground blending, split mixed-media collages, optical illusions, abstract/surreal art, and any hybrid gray zone without locking the LLM into fixed recipes; added a **single-block high-weight gate (`1.8–4.0`)** for low-post core mechanism tags, Quality Tags/UC switching for raw/non-glossy styles, structural-mechanism handling & watermark stripping in reverse prompting, and an empirically audited Danbooru poison-tag & co-occurrence trap table (`2d`, `fuchsia`, `real life insert`, `collage`, `triangle`, `heart`, `crop`).
 - **`v3.1.2`**: Codified the empirically verified **Anti-Detail-Gravity 4-step formula** for wide/distant small-character shots (drop `full body`, boost `1.3–1.4::very wide shot, distant, scenery::`, keep `Character 1` for V5 `Custom` placement while down-weighting OC tags to `0.65–0.75::...::`, and strip micro-face & occluded footwear tags); added wide-base + Inpaint OC-swap workflow, `wind` vs `blowing` disambiguation, and verified Example 4.
 - **`v3.1.1`**: Enforced **two-layer strong-skeleton compilation** and Stage-1 commitment checks in Stage 2; audited all 257 inline tags against live Launcher DB and removed `headshot` (gunshot), `deformed` (chibi), `medium shot`, `vn bg`, and medium aliases; added `unclosed_randomizer` detection to `tag_lookup.py`.
 - **`v3.1.0`**: Introduced three-entry routing & hard-stop two-stage director gate, 9-dimension two-tier composition staging, film blocking & Chinese traditional composition entity translation tables, three genre-routed color modes (with `monochrome` color-art warning), narrative anti-bias controls, and Prompt Randomizer `||A|B||` support.

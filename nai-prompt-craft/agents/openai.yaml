@@ -1,4 +1,4 @@
 interface:
-  display_name: "NAI5 写串大师 v3.1.2"
-  short_description: "NAI V5/V4.5 导演推演、两层强骨架编译、实测位置大小精控（远景去full body+角色降权保控位）与反推"
-  default_prompt: "请使用 $nai-prompt-craft 为我设计或优化 NAI5 提示词：模糊主题先做构图推演停顿等我选定，已定构图走快车道直接出串；远景小人按实测抗细节引力法则去 full body 并对角色框降权保控位；正向质量/元信息/年代词由我管理，反推排画师先问画风。"
+  display_name: "NAI5 写串大师 v3.2.0"
+  short_description: "NAI V5/V4.5 导演推演、按需两层编译、五项模型惯性自检、实测位置大小精控、词库贴数共现排雷与反推"
+  default_prompt: "请使用 $nai-prompt-craft 为我设计或优化 NAI5 提示词：模糊主题先做构图推演停顿等我选定，已定构图走快车道直接出串；编译前按词库贴数/共现排雷并对照 NAI 五条默认惯性做减法、开关与单块高权调控；正向质量/元信息/年代词由我管理，反推排画师除水印先问画风。"

@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v3.1.2-blue" alt="Version v3.1.2">
+  <img src="https://img.shields.io/badge/Version-v3.2.0-blue" alt="Version v3.2.0">
   <img src="https://img.shields.io/badge/Target-NovelAI%20Diffusion%20V5%20%2F%20V4.5-purple" alt="NovelAI V5 / V4.5">
   <img src="https://img.shields.io/badge/Standard-Agent%20Skills-green" alt="Agent Skills">
   <img src="https://img.shields.io/badge/Launcher-Aaalice%20NAI%20Launcher-orange" alt="Aaalice NAI Launcher">
@@ -22,9 +22,10 @@
   - **完整创作模式**（模糊主题/脑洞）：阶段一先定唯一视觉焦点，输出 2–3 套按叙事视角与情绪重心差异化的缩略图构图方案并**强制停顿等你选定**，绝不同轮自选偷跑；阶段二确认后再定色并编译交付。
   - **快车道直出模式**：已定构图/风格或明确要求“直接给串”时，跳过停顿直接编译校验交付。
   - **局部修订 / 外科手术 Debug / 反推模式**：严格锁定未报错部分、最小替换，不推倒重写。
-- **两层强骨架编译 + 导演层/编译层严格隔离**
-  - 画论术语（明暗结构、60-30-10、三分法、三远法、计白当黑）只用于中文推演；进入英文提示词区**先锚定五类经词库核验的 Danbooru 强骨架 Tag**（景别 / 机位视线 / 体位 / 核心场景 / 主光向与媒介），再用自然语言补空间关系、接触受力与光影路径。
-  - 彻底清除容易翻车的伪词与毒词（如词库不存在的 `medium shot`、Danbooru 意为“爆头”的 `headshot`、意为“Q版”的 `deformed`、意为“扛在肩上”的 `over shoulder`、意为“嘴吹气”的 `blowing`）。
+- **意图按需两层编译 + NAI 五条默认惯性打勾自检（告别题材模板僵化）**
+  - 画论术语只用于中文推演；进英文串先锚定经词库核验的 Danbooru 强骨架 Tag，再用自然语言补空间关系、接触受力与几何机制——**且按当前意图按需启用，凡与核心视觉目标冲突的默认件（如纯平/图底融合时的立体光源、媒介割裂时的统一环境光）必须主动留空不写**。
+  - 不强行划分“常规/抽象”题材，改为编译前统一对照 **NAI 5 条顽固默认惯性**（抢镜居中 / 立体线稿 / 商业精修统一 / 填满修补 / 3D 实体化）做机械化减法、负权精准剥离、Quality Tags / UC 预设开关分流，并引入**低频核心机制单块高权放行红线（`1.8–4.0`）**。
+  - 结合实时词库贴数与共现（`tag` / `related` / `suggest`）动态排雷，内置实查 Danbooru 高危毒词与共现污染速查表（如 `2d` 实为画师 `nidy`、`fuchsia` 实为画师标签、`real life insert` 实为真人自设、`collage`/`triangle` 共现污染、`crop` 实为马鞭、`headshot` 爆头、`deformed` Q版、`blowing` 嘴吹气）。
 - **实测验证的人物位置与大小精控（抗「细节引力」四件套）**
   - 解决远景图一加 OC 发型穿搭人物就暴涨、删角色框又失去 V5 坐标控位的两难：
     1. 远景/小人物（预期占比 `< 45%`）**删 `full body`**，主串改用高权远景骨架 `1.3–1.4::very wide shot, distant, scenery::`；
@@ -60,10 +61,10 @@
     ├── agents/
     │   └── openai.yaml                # Agent 元数据配置
     ├── references/                    # 9 个职责正交的按需参考模块
-    │   ├── syntax-and-fields.md       # 权重、单/多人字段、反偏置 UC、Randomizer、出字、透明、局改
+    │   ├── syntax-and-fields.md       # 权重红线、五条惯性自检、单/多人字段、反偏置 UC、Randomizer、出字、局改
     │   ├── position-and-size.md       # 人物位置与大小精控（抗细节引力四件套、画布、Img2Img/Inpaint）
     │   ├── composition-and-craft.md   # 9 维两级调度、影视/东方构图翻译、版权/OC、服装与镜面机制
-    │   ├── style-and-reverse.md       # 三种色彩模式、参考图反推铁律、可见画风五层、黑白灰阶转换
+    │   ├── style-and-reverse.md       # 三种色彩模式、反推铁律与结构机制灰区、高危毒词/共现污染表、黑白转换
     │   ├── comic-panels.md            # 漫画三段式主串、跨页严格续接、气泡与分格限色
     │   ├── params-and-versions.md     # V5 Full / Curated / V4.5 容量、功能词、参数与旧语法迁移
     │   ├── troubleshooting.md         # 外科手术 Debug、20+ 高频症状速查与交付核对清单
@@ -84,7 +85,7 @@
 
 ### 方式一：Aaalice NAI Launcher 导入（推荐）
 
-1. 从本仓库 **Releases** 下载最新的 `nai-prompt-craft-v3.1.2-aaalice.zip`（或克隆仓库后按下方命令自行打包）。
+1. 从本仓库 **Releases** 下载最新的 `nai-prompt-craft-v3.2.0-aaalice.zip`（或克隆仓库后按下方命令自行打包）。
 2. 打开 [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher)，在技能管理中直接导入该 ZIP 压缩包即可（升级时替换旧版，避免同时启用多套同类规则）。
 3. 在内置助手中会自动调用 `search_tags` 完成词库核对。
 
@@ -145,6 +146,7 @@ python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 
 ## 版本演进摘要
 
+- **`v3.2.0`**：从“固定题材套路”升级为**意图按需两层编译 + NAI 五条顽固默认惯性打勾自检**（抢镜居中 / 立体线稿 / 商业精修统一 / 填满修补 / 3D 实体化），通吃图底融合、媒介割裂、平面构成、抽象/超现实及任意中间灰区而不锁死模板；新增**低频核心机制单块高权放行红线（`1.8–4.0`）**、去商业精修感 Quality Tags / UC 开关分流、反推结构级渲染机制灰区与水印剔除，并补齐实查 Danbooru 毒词与共现污染速查表（`2d`、`fuchsia`、`real life insert`、`collage`、`triangle`、`heart`、`crop`）。
 - **`v3.1.2`**：纳入三轮实图对照验证的**远景小人物抗细节引力四件套**（远景 `<45%` 删 `full body` + 高权远景骨架 + 保留 `Character 1` 控位但整体降权 `0.65–0.75::...::` + 剥离微距与被遮挡鞋袜词），补入底图 Inpaint 换 OC 两步流与 `wind`/`blowing` 词义避坑，新增实测范例 4。
 - **`v3.1.1`**：补齐阶段二**两层强骨架编译门控**与导演承诺逐项核对；全库 257 词实测扫描并清除 `headshot`（爆头）、`deformed`（Q版）、`medium shot`、`vn bg` 等伪词/毒词与媒介别名；`tag_lookup.py` 新增 `unclosed_randomizer` 校验。
 - **`v3.1.0`**：新增三入口路由与两阶段导演硬停顿门控、9 维构图两级调度、影视场面调度与东方传统构图具象翻译表、按题材分流的三种色彩模式（含防 `monochrome` 毒标签警示）、叙事级反默认偏置与 Prompt Randomizer `||A|B||` 语法。

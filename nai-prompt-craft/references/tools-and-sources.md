@@ -51,8 +51,10 @@ python -X utf8 scripts/site_reference.py audit
 | `tag "thighhighs"` | `mode: "search"` | 查规范名、分类、帖子数与中文释义 |
 | `suggest "blury"` | `mode: "search"`（换关键词重查） | 拼错或不确定词找候选 |
 | `zh "过膝袜"` | `mode: "translate"` | 中文反查规范英文 Tag |
-| `related "school uniform, pleated skirt"` | `mode: "suggest"` | 查共现关联词（仅参考，不自动全抄） |
+| `related "school uniform, pleated skirt"` | `mode: "suggest"` | 查共现关联词、找低频概念伴生词并排查共现污染（仅参考，不自动全抄） |
 | `meta` | — | 查看本地词库路径与版本 |
+
+> **低频/特殊机制排雷习惯**：写陌生视觉手法、特殊媒介或构图机关词时，除整串 `lint` 外务必配合 `tag`（查看 `category` 防画师标签伪装成颜色/风格词，如 `2d`/`fuchsia`；看 `posts` 判断是否属低频弱信号）与 `related` / `suggest`（发现高价值伴生词如 `blending → no lineart + flat color`，并排雷受污染词如 `collage`/`triangle`）。
 
 ### `lint` 返回状态处理原则
 - `ok`：词库精确命中。
