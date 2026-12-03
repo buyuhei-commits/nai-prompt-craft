@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v3.4.0-blue" alt="Version v3.4.0">
+  <img src="https://img.shields.io/badge/Version-v3.4.1-blue" alt="Version v3.4.1">
   <img src="https://img.shields.io/badge/Target-NovelAI%20Diffusion%20V5%20%2F%20V4.5-purple" alt="NovelAI V5 / V4.5">
   <img src="https://img.shields.io/badge/Standard-Agent%20Skills-green" alt="Agent Skills">
   <img src="https://img.shields.io/badge/Launcher-Aaalice%20NAI%20Launcher-orange" alt="Aaalice NAI Launcher">
@@ -24,13 +24,13 @@
   - **局部修订 / 外科手术 Debug / 反推模式**：严格锁定未报错部分、最小替换，不推倒重写。
 - **意图按需两层编译 + NAI 五条默认惯性自检 + 强先验三重解绑协议**
   - 画论术语只用于中文推演；进英文串先锚定经词库核验的 Danbooru 强骨架 Tag，再用自然语言补空间关系、接触受力与几何机制——**且按当前意图按需启用，凡与核心视觉目标冲突的默认件（如纯平/图底融合时的立体光源、媒介割裂时的统一环境光）必须主动留空不写**。
-  - 不强行划分“常规/抽象”题材，编译前统一对照 **NAI 5 条顽固默认惯性**（抢镜居中与转身直视 / 双向立体光影与影棚自动补光 / 商业精修统一 / 填满修补 / 3D 实体化与纯流体云雾长羽毛硬壳）做机械化减法、负权精准剥离、Quality Tags / UC 预设 / **V5 `Effort (High / Medium)`** 开关分流，并引入**低频核心机制单块高权放行红线（`1.8–4.0`）**与 **NAI 分流版「强先验三重解绑协议」**（常规角色上游语义降级 + 首轮物理占位防欲盖弥彰；自带特征 IP 首轮直上 `-1/-2::...::` + 背景占位）。
-  - 结合实时词库贴数与共现（`tag` / `related` / `suggest`）动态排雷，内置实查 Danbooru 高危毒词与共现污染速查表（`2d`、`fuchsia`、`real life insert`、`collage`、`triangle`、`heart` vs `heart (organ)`、`crop`、`nostalgic`、`headshot`、`deformed`、`blowing`）。
+  - 不强行划分“常规/抽象”题材，编译前统一对照 **NAI 5 条顽固默认惯性**（抢镜居中与转身直视 / 双向立体光影与影棚自动补光 / 商业精修统一 / 填满修补 / 3D 实体化与异质抽象构成退化为日常活体）做机械化减法、负权精准剥离、Quality Tags / UC 预设 / **V5 `Effort (High / Medium)`** 开关分流，并引入**低频核心机制单块高权放行红线（`1.8–4.0`）**与 **NAI 分流版「强先验三重解绑协议」**（禁词库外散文否定如 `no halo` / `rather than ...`，保留 `no shoes` / `no headwear` 等词库原生规范词）。
+  - 结合实时词库贴数与共现（`tag` / `related` / `suggest`）动态排雷，内置实查 Danbooru 伪义毒词与语境错位速查表（区分全场景伪义雷 `2d`/`fuchsia`/`crop`/`nostalgic`/`headshot` 与语境错位雷 `multiple views`/`refraction`/`reaching out`/`collage`/`triangle`）。
 - **实测验证的主体位置与大小精控 + 无人空景尺度锚定**
-  - 解决远景图一加 OC 发型穿搭人物就暴涨、删角色框又失去 V5 坐标控位的两难（抗「细节引力」四件套）：
-    1. 单人/全远景小人物（预期占比 `< 45%`）**删 `full body`**，主串改用高权远景骨架 `1.3–1.4::very wide shot, distant, scenery::`（近大远小纵深图则仅在远景框删 `full body`、不加全局 `very wide shot`）；
-    2. **保留需缩小的远景角色框守住 V5 自由画布 `Custom` 控位**（`no humans` 画面中的非人主体/物件需精确定位时同样支持开 `other, ...` 框），去掉所有 `>1.0` 权重并对远景框外观整体降权 `0.65–0.75::...::`；
-    3. 自动剥离拉近镜头的微距面部词与被高草/前景遮挡的鞋袜词；常规场景支持**同深度水平对位句**，无人空景/纯静物内置**防英雄道具膨胀三法**（建筑模数尺 + 日常物件比对 + 单向斜影骨架）；
+  - 按**相机光学可读度与主角配比**（而非机械量画高百分比，自然豁免卧姿/蹲姿近景与常规中景群像）解决远景与巨构容器内嵌小人物一加 OC 穿搭就暴涨的两难：
+    1. 环境或巨构主导的小比例人物**删 `full body`**（大风景用 `1.3–1.4::very wide shot, distant, scenery::`，巨物内嵌用 `wide shot` + 容器主导句；近大远小纵深图则仅在远景框删 `full body`）；
+    2. **保留需缩小的角色框守住 V5 自由画布 `Custom` 控位**（`no humans` 画面中的非人主体/物件需精确定位时同样支持开 `other, ...` 框），卸除框内拉近镜头的 `>1.0` 正权重并将外观整体收进 `0.65–0.75::...::`；
+    3. 按光学可读度剥离不可辨微距五官词与被遮挡鞋袜词；常规场景支持**同深度水平对位句**，无人空景/纯静物内置**防英雄道具膨胀三法**（建筑模数尺 + 日常物件比对 + 单向斜影骨架）；
     4. 进阶无缝衔接 **色块草图 + Img2Img** 与 **远景底图 + Inpaint 局部重绘换 OC** 两步分治流。
 - **9 维构图两级调度 + 影视与东方美学实体翻译**
   - **4 项必选底盘**（画幅与空间体系、景别与裁切张力、机位/观察者身份/视线、明暗块面调性）+ **1–2 项按需特色抓手**，防 AI 退化成“9 格填表机器”。
@@ -87,7 +87,7 @@
 
 ### 方式一：Aaalice NAI Launcher 导入（推荐）
 
-1. 从本仓库 **Releases** 下载最新的 `nai-prompt-craft-v3.4.0-aaalice.zip`（或克隆仓库后按下方命令自行打包）。
+1. 从本仓库 **Releases** 下载最新的 `nai-prompt-craft-v3.4.1-aaalice.zip`（或克隆仓库后按下方命令自行打包）。
 2. 打开 [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher)，在技能管理中直接导入该 ZIP 压缩包即可（升级时替换旧版，避免同时启用多套同类规则）。
 3. 在内置助手中会自动调用 `search_tags` 完成词库核对。
 
@@ -148,6 +148,7 @@ python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 
 ## 版本演进摘要
 
+- **`v3.4.1`**：用三条底层公理消除刚性数字切线与材质枚举——① **去枚举化的「构成媒介 `X` vs 借形轮廓 `Y`」生成式反转法则**：移除“云/水/火/烟”固定名单，凡构成画面的实际媒介/光效/笔触/离散群 `X` 异于所借形态 `Y` 的日常实体，统一以 `X` 作语法主语、顺 `X` 物理光学本性写边缘层次并动态剥离 `Y` 的冲突默认表皮；② **相机光学可读度取代刚性 `<45%` 身高比例**：统一覆盖大风景远景与巨物/巨构容器（如巨型切割宝石）内嵌小比例人物及立绘带权 OC 串入图投影，同时自然豁免纵向占比小但镜头贴近的横卧/蹲姿近景与常规中景群像；③ **词库语境真值对齐**：明确区分词库原生高频 `no_*` 规范词（如 `no shoes`、`no headwear`）与散文否定句，区分全场景伪义毒词与语境错位词（补入画外三视图 `multiple views` vs 画内晶体/镜面反射 `reflection`、水下共现 `refraction` 与朝向别名 `reaching out`），并将母题物象化扩展至 `time` 等抽象主题防陈腐符号脑补。
 - **`v3.4.0`**：完成全库独立红队交叉审计与 Launcher 源码 / 官网文档逐项核验——① **根治出字双重提取 Bug**：经核对 Launcher `novelai_auto_text.dart` 与官方出字规范，废除会导致台词被抽两遍的无冒号 `Text"文案",`，升级为 **V5 载体句内单次双引号自动模式** + **最末尾空行 `Text: 文案` 手动模式**，`tag_lookup.py` 同步支持字面量前置剥离与 `text_no_colon` 预警；② **五条默认惯性实图强化**：补齐**纯流体/云雾生物“材质做语法主语 + 零实体器官词 + 首轮 `-2::feathers, wings, beak, cel shading, flat color, lineart::`”**（混搭构造体豁免）、**暗调夜景防影棚自动补光双向检查**（`-1.2::overexposure::`）及**纯背影/大俯仰角当前景别可见几何证据**；③ **官方新特性与边界校准**：补入 V5 **`Effort (High / Medium)` 档位机制**（Medium 锁 14 步并禁用自定义 UC）、V5 与 V4.5 在中文出字及 `Light` UC 预设上的代际差异、Launcher 纯文本 `|` 粘贴 6 框上限与 `Character N Undesired Content` 角色独立负面；④ **解锁 `no humans` 画面 `other` 框精准控位**、近大远小纵深图远景框独立去 `full body` 降权、任意指定对象局部保色（`spot color`）灰阶转换与全套 8 组实战范例重新过审。
 - **`v3.3.0`**：经 NAI V5 交叉核验与排雷后，精炼融入 6 项通用高价值方法论并做 NAI 原生化适配——新增 **NAI 分流版「强先验三重解绑协议」**（防正向写 `no halo` 欲盖弥彰，兼顾自带特征 IP 首轮负权）、**提示词瘦身优先删减顺序**（第一刀砍解释性元话语）、**创作叙事破口与情绪译物理量（防冗余护栏）**、**换画幅重算物理接触链与 NAI 手部防多指红线**、**同深度水平对位句与无人空景防英雄道具膨胀**、**看图反推防幻觉五纪律**（先问脸在不在 / 不确定清单降粒度 / 防误判饱和度与黑度 / 只偷一件 / 闭图反读）、**海报统一结构油墨与防吞字乱码**及**返图五栏收敛法（Keep / Amplify / Quiet / Remove / Add）**；毒词表增补 `nostalgic`（冷门同人游戏版权词）。
 - **`v3.2.0`**：从“固定题材套路”升级为**意图按需两层编译 + NAI 五条顽固默认惯性打勾自检**（抢镜居中 / 立体线稿 / 商业精修统一 / 填满修补 / 3D 实体化），通吃图底融合、媒介割裂、平面构成、抽象/超现实及任意中间灰区而不锁死模板；新增**低频核心机制单块高权放行红线（`1.8–4.0`）**、去商业精修感 Quality Tags / UC 开关分流、反推结构级渲染机制灰区与水印剔除，并补齐实查 Danbooru 毒词与共现污染速查表（`2d`、`fuchsia`、`real life insert`、`collage`、`triangle`、`heart`、`crop`）。

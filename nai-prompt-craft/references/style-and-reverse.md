@@ -78,21 +78,20 @@
 | **模式 B｜高饱和多色碰撞** | 波普艺术、潮流海报、绚丽高饱和日系插画 | **不要手工给 10 个物体硬分 10 种色**（极易串色翻车），改用整体多色风格词（`colorful`, `pop art`, `neon palette`, `chromatic aberration`, `iridescent`）把配色和谐交给模型调度；同时补强**结构压阵词**（`thick outlines`, `high contrast`, `silhouette`, 清晰明暗大块面或纯色负空间）防画面变脏 |
 | **模式 C｜抽象 / 构成主义 / 材质叙事** | 抽象表现、平面构成、情绪实验画 | 放弃“物体+固有色”写法，转向大色面、笔触肌理、几何分割与颜料节奏（如 `impasto`, `painterly`, `flat color`, `splatter`, 明确色块与线条方向） |
 
-### 2. 实查 Danbooru 高危毒词与共现污染速查表
-以下均为本地词库实测验证的客观陷阱，写串与排雷时优先规避（遇陌生低频词仍须现场用 `tag` + `related` / `suggest` 复核）：
+### 2. 实查 Danbooru 伪义毒词与语境错位速查表
+以下均为本地词库实测验证的客观陷阱——区分**全场景伪义/画师雷（任何时候均须替换）**与**语境错位雷（本职场景正常使用，跨界错用或盲目拉高权才翻车）**；遇陌生低频词仍须现场用 `tag` + `related` / `suggest` 复核：
 
-| 高危词 | Danbooru 真实含义 / 污染风险 | 正确替代写法 |
+| 易踩词（标注触发语境） | Danbooru 真实训练分布 / 风险 | 正确对口写法 |
 | :--- | :--- | :--- |
 | `monochrome`（彩图里） | 极强全局黑白灰度开关，易把彩图整张抽成纯黑白（哪怕写成 `monochrome blue`） | 压单色调改用 `blue theme`、`limited palette`、`muted color` 或环境光色温；局部黑白在自然语言写 `black-and-white desaturated` |
-| `2d` | **实为画师 `nidy` 的别名！** | 用 `flat color, cel shading, anime coloring` + 自然语言 `flat hand-drawn 2D anime` |
-| `fuchsia` | **实为画师 `Fuchsia` 标签！** | 形容品红/紫红一律用自然语言（如 `pastel magenta-pink`），不写独立词 `fuchsia` |
-| `real life insert` | 共现前排为 `artist self-insert`（画师真人自设/四格），非“2D 贴实景照片” | 2D 融入实景照片改用 `photo background, real world location, mixed media`（搞怪/梗图向可按需加 `meme`） |
-| `collage`（高权重时） | 共现受大量多格肌肉男拼图帖污染，开高权极易串味 | 拼贴海报改用 `mixed media, paper cutout, torn paper, photo inset, paper texture, halftone` + 自然语言 |
-| `triangle`（人像高权时） | 共现强绑 `triangle facial mark` 与原神 `citlali`，粉发/人像开高权易串脸纹 | 几何裁切窗改用自然语言，把权重给 `white background, negative space, cutout, blending` |
-| `heart` | 单写 58 万帖皆为爱心符号 `♥`，非解剖心脏 | 解剖心脏改用规范词 `heart (organ)` 配合自然语言 |
-| `crop` | **实为 `riding crop`（马鞭）别名！** | 画面裁切用 `cropped` / `cropped head` / `out of frame` |
-| `nostalgic` | **实为仅 13 帖的冷门同人游戏 `NostAlgic` 版权词！** | 用具体视觉时段/光色落地（如 `golden hour`, `warm afternoon light`），不单写 `nostalgic` |
+| `2d` / `fuchsia`（全场景） | **分别实为画师 `nidy` 别名与画师 `Fuchsia` 标签！** | 2D 用 `flat color, cel shading, anime coloring`；品红用自然语言 `pastel magenta-pink` |
+| `crop` / `nostalgic`（全场景） | **分别实为 `riding crop`（马鞭）别名与 13 帖冷门同人游戏 `NostAlgic` 版权词！** | 裁切用 `cropped` / `cropped head` / `out of frame`；怀旧用具体时段光色（如 `golden hour`） |
 | `headshot` / `deformed` / `over shoulder` / `blowing` | 依次意为“爆头” / “Q版” / “扛在肩上” / “嘴吹气” | 依次改用 `close-up`、`bad anatomy`、过肩自然语言、`wind` |
+| `heart`（写解剖器官时） | 单写 58 万帖皆为爱心符号 `♥` | 解剖心脏改用规范词 `heart (organ)` 配合自然语言 |
+| `real life insert`（做实景拼贴时） | 共现前排为 `artist self-insert`（画师真人自设四格），非“2D 贴实景照片” | 2D 融入实景照片改用 `photo background, real world location, mixed media`（搞怪/梗图向可按需加 `meme`） |
+| `collage` / `triangle`（高权时） | 前者共现受多格肌肉男拼图污染；后者在人像高权时强绑 `triangle facial mark` 与 `citlali` 脸纹 | 拼贴改用 `mixed media, paper cutout, torn paper, photo inset, halftone`；几何裁切窗改用自然语言，把权重给 `negative space, cutout, blending` |
+| `multiple views` / `reaching out`（语境错位时） | `multiple views` 专指**画外排版三视图/设定集**（三视图正常用）；`reaching out` 实为 `reaching towards viewer`（向观众伸手）别名 | 单幅画内镜面/晶体多切面反射改用 `reflection` + 切面几何（勿写 `multiple views`）；画内伸向他处或上方改用 `reaching` |
+| `refraction`（非水下场景高权时） | 880 帖高共现集中于**泳池水下折射与泳装**（水下光斑正常用） | 干态棱镜/宝石折射勿对裸 `refraction` 拉高权，改用 `crystal, gem, reflection, chromatic aberration` 配多面切割自然语言 |
 
 ### 3. 光线必须有因果路径（按需启用，冲突则跳过）
 > **启用边界**：仅当画面需要 3D 体积光影与环境氛围时编写；若画面意图为纯平图形、图底无轮廓融合、媒介故意割裂或解构抽象（命中 `syntax-and-fields.md` 惯性 ②/③），**必须主动跳过本节**，严禁强补立体光源与统一环境光破坏核心效果。
