@@ -7,43 +7,48 @@
 | 能力 | V5 Full（默认推荐） | V5 Curated | V4.5 |
 | :--- | :--- | :--- | :--- |
 | **有效主串容量** | 约 **1471** tokens | 约 **703** tokens | 主串 + 角色串合计约 **512** T5 tokens |
-| **画面出字容量** | 约 **750** 字符（含空格换行） | 约 **374** 字符 | 约 **118** 字符，以英文为主 |
+| **画面出字容量** | 约 **750** 字符（含空格换行） | 约 **374** 字符 | 约 **118** 字符，**原生仅支持英文** |
 | **独立角色上限** | 最多 **22** 个 | 最多 **22** 个 | 最多 **6** 个 |
 | **自定义位置** | **自由画布**（无网格限制） | **自由画布** | 固定 **5×5 网格** |
 | **多语言自然语言** | 支持（英/中/日等） | 支持 | 以英文为主 |
 | **原生 Alpha 透明** | 支持 | 支持 | 不支持 V5 原生 alpha 三词 |
 
-> 实际容量以当前客户端 UI 计数为准（自动 Quality Tags 也占用容量），不以字数冒充 token。复杂群像、多格漫画或长叙事海报优先 **V5 Full**。
+> 实际容量以当前客户端 UI 计数为准（自动 Quality Tags 也占用容量），不以字数冒充 token。复杂群像、多格漫画或中文出字优先 **V5 Full**。
 
 ---
 
-## 二、V5 专属功能词（仅相关时按需使用，不当质量词）
+## 二、官方特殊功能词（仅相关时按需使用，不当质量词）
 
-| 词条 | 作用与使用条件 |
+| 词条 | 适用版本与使用条件 |
 | :--- | :--- |
-| `low / medium / high / ultra complexity` | V5 复杂度档位（影响计算预算与画面繁简）；默认不加，简单画面慎加 `high/ultra` 以免构图固化、千篇一律 |
-| `depthness` | 增强阴影与空间纵深感，适合厚重场景或 VN 背景 |
-| `background dataset` / `fur dataset` | 数据域切换词，**必须放在主串最开头**；分别用于无人物摄影感风景静物与兽人题材（会改变画风域，不强制使用） |
-| `transparent background` / `has alpha` / `alpha transparency` | V5 原生透明通道三词（具体区别见 `syntax-and-fields.md`） |
-| `visual novel art` / `visual novel bg` / `visual novel cg` | 视觉小说插画、背景、事件 CG 官方全称锚点（勿简写为 `vn bg`；立绘/Q版为 `visual novel sprite` / `visual novel chibi`，可配透明底） |
+| `low / medium / high / ultra complexity` | **V5** 画面复杂度观感提示词（与下方计费/步数 `Effort Toggle` 不同）；默认不加，简单画面慎加 `high/ultra` 以免构图杂乱固化 |
+| `depthness` | **V5** 增强阴影层次感提示词，适合厚重场景或 VN 背景（勿用来承诺更强几何透视） |
+| `background dataset` / `fur dataset` | 数据域切换词（分别自 **V4.5+** / **V4+** 可用），**必须放在主串最开头**（若同时配 `no humans`，顺序为 `background dataset, no humans, ...`）；分别用于无人物摄影感风景静物与兽人题材，不强制使用 |
+| `transparent background` / `has alpha` / `alpha transparency` | **V5** 原生透明通道三词（具体区别见 `syntax-and-fields.md`） |
+| `visual novel art` / `visual novel bg` / `visual novel cg` | **V5** 视觉小说插画、背景、事件 CG 官方全称锚点（勿简写为 `vn bg`；立绘/Q版为 `visual novel sprite` / `visual novel chibi`） |
 | `attractive male` | 男性美型倾向锚点 |
-| `meta:novel era` / `meta:golden era` | 年代感控制词；属于元信息/年代附加词，默认不自动写入，需要时仅在 `补充:` 作为建议提出 |
+| `meta:novel era` / `meta:golden era` | 年代感控制词；属于元信息附加词，默认不自动写入，需要时仅在 `补充:` 建议 |
 
 ---
 
-## 三、参数试验起点（仅用户询问或排查时提供）
+## 三、Effort 档位差异与参数试验起点（仅用户询问或排查时提供）
 
-已有合适设置时保持不变；新任务未指定时，推荐试验起点：
+### 1. V5 Full 的 `Effort Toggle`（排错必核前提）
+V5 Full 提供 **`High`** 与 **`Medium`** 两档，可调控件差异极大：
+- **`High Effort`（完整能力档）**：支持 23–28 步、全采样器、自定义全局/角色 UC、切换 UC 预设与 Guidance Rescale。
+- **`Medium Effort`（省约 42% 消耗的蒸馏档）**：**固定 14 步、固定 `Euler Ancestral`，且不开放自定义 UC（含角色 UC）、UC 预设切换与 Guidance Rescale**（仍可调 Guidance）。用户处于 `Medium` 时，切勿把固定 14 步误判为用户步数过低，串色或去元素优先改用主串归属、点位与正向负权重；确需自定义 UC 时说明 `High` 档提供该能力，由用户决定是否切换。
+
+### 2. 参数试验起点（按 `High Effort` 可调项）
 
 | 参数 | 推荐起点 | 说明 |
 | :--- | :--- | :--- |
-| **模型** | `V5 Full` | 复杂构图/多角色/出字首选 |
-| **Sampler** | `Euler Ancestral`（`k_euler_ancestral`） | 社区最稳妥默认起点；次选 `DPM++ 2M` / `DPM++ 2M SDE` |
-| **Steps** | `28` | 常规 23–28 |
-| **Guidance（CFG）** | `5.0 ~ 6.0`（默认试 `5.5`） | 过高易过饱和、边缘发脆；构图不听话优先改提示词与定位，不盲目飙高 Guidance |
+| **模型 / 档位** | `V5 Full`（`High` 精控 / `Medium` 省费试卡） | 复杂构图/需自定义 UC 时用 `High` |
+| **Sampler** | `Euler Ancestral`（`k_euler_ancestral`） | 最稳妥默认起点；`High` 下次选 `DPM++ 2M` / `DPM++ 2M SDE` |
+| **Steps** | `28`（`High` 常规 23–28；`Medium` 固定 14） | — |
+| **Guidance（CFG）** | `5.0 ~ 6.0`（默认试 `5.5`） | 过高易过饱和、边缘发脆；构图不听话优先改提示词与定位 |
 | **Noise Schedule** | 模型默认（或 `karras`） | 复现特定配方时按原记录 |
-| **Prompt Guidance Rescale** | `0.0` | 仅在高 Guidance 出现色彩过曝/伪影时再试调高 |
-| **Quality Tags / UC preset** | 保留用户设置 | 有字必提醒关 Quality Tags；漫画/留白必提醒 UC preset 用 `Light` 或 `None` |
+| **Prompt Guidance Rescale** | `0.0`（仅 `High`） | 仅在高 Guidance 出现色彩过曝/伪影时再试调高 |
+| **Quality Tags / UC preset** | 保留用户设置 | 有字必提醒关 Quality Tags；`High` 下漫画/留白提醒 UC 预设用 `Light` 或 `None`（**V4.5 留白/多视图须选 `None`**） |
 
 ### 常用初始画幅（按构图方向选，而非写进文本）
 
@@ -66,8 +71,8 @@
 | :--- | :--- |
 | `(tag:1.2)`、`{tag}`、`[tag]` | 换算为 NAI 数字权重 `1.2::tag::`、`1.05::tag::`、`0.95::tag::`；**保留角色/作品名本身的普通圆括号**（如 `archer (fate)`） |
 | `BREAK`、`Clip skip`、`ENSD`、LoRA、SMEA | 全部清除，不作为 NAI V5 语法或参数 |
-| `Text:` 冒号文本写法 | 改为句中英文双引号 + 载体 + 末尾 `Text"文案",` |
+| 无冒号 `Text"文案",` 或孤立末尾 `Text:` | V5 默认改用载体句内单次双引号自动出字（不重复加末尾块）；需精确多段顺序或 V4.5 英文出字时改用最末尾官方 `Text: 文案`（空行分隔） |
 | 整句下划线连接 | 仅对确认过的普通标签或被误连的自然语言还原空格，保护画师账号、专名和字面文案（如 `MY_TRIP`） |
 | 大串正向质量词 / 年份堆叠 | 不自动迁入（遵循用户手动管理约定） |
 | 泛用超长负面合集 | 逐项检查是否误杀文字、留白、网点或旧胶片质感后再选用 |
-| 适配 V4.5 请求 | 缩减总长度预算（≤512 tokens）、以英文为主、最多 6 角色配 **5×5 网格**定位、不用 V5 专属复杂度/透明词 |
+| 适配 V4.5 请求 | 缩减总长度预算（≤512 tokens）、以英文为主（出字仅限英文）、最多 6 角色配 **5×5 网格**定位、留白/多视图 UC 预设须选 `None`、不用 V5 专属词 |

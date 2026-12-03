@@ -16,11 +16,11 @@
 
 ### 权重避坑铁律
 1. **必须闭合 `::`**：漏写闭合 `::` 会让该权重一直作用到下一个权重开头或整串结尾。
-2. **数字结尾紧贴 `::` 必须加逗号**：如画师名 `na_tarapisu153`、`year 2024`，写成 `2::artist:na_tarapisu153::` 会被引擎误读为 `153::` 新权重，直接把整张图炸成彩色噪点！**必须写成 `2::artist:na_tarapisu153, ::`**（加逗号比空格更稳）。
+2. **数字结尾紧贴 `::` 必须加逗号**：如画师名 `na_tarapisu153`、`year 2024`，写成 `2::artist:na_tarapisu153::` 会引发权重解析歧义（引擎把末尾数字误读为 `153::` 新权重导致彩噪坏图）！**必须写成 `2::artist:na_tarapisu153, ::`**（加逗号比空格更稳）。
 3. **分层权重准入红线（不滥加权，但该推时敢推）**：
    - **常规外貌、穿搭与高频场景词**：默认保持 `1.0`；仅在关键动作、核心构图或实图反馈不足时小幅微调（`1.15–1.5`），**严禁对发色/衣物/常规物体滥开高权**。
-   - **远景/小人物角色框降权**：预期人物高度 `< 45%` 时，保留 `Character 1` 控位，去掉框内所有 `>1.0` 正权重并将外貌穿搭整体降权 **`0.65–0.75::...::`**（详见 `position-and-size.md`）。
-   - **低频核心机制词单块高权放行（`1.8–4.0::...::`）**：仅当同时满足“撞上下方 NAI 默认惯性”且“决定画面成立的核心机制/媒介词在词库中贴数偏低（如几十～数千帖，如 `blending` / `optical illusion` / `pop art` / `gouache (medium)` 等）或实图明显压不住惯性”时放行；**整串最多只对 1 个核心机制词块开高权**，且必须优先配合减法（撤除冲突默认描写）与负权重，绝不用高权硬刚自己写进去的冲突词。
+   - **远景/小人物主体框降权**：需要把某个主体压小（`< 45%` 高）时，保留该角色框控位，去掉框内所有 `>1.0` 正权重并将外貌穿搭整体降权 **`0.65–0.75::...::`**（详见 `position-and-size.md`）。
+   - **低频核心机制词单块高权放行（`1.8–4.0::...::`）**：仅当同时满足“撞上下方 NAI 默认惯性”且“决定画面成立的核心机制/媒介词在词库中贴数偏低（如 `blending` / `optical illusion` / `pop art` / `gouache (medium)` / `cumulonimbus cloud` 动态群等）或实图压不住惯性”时放行；**整串最多只对 1 个核心机制词块开高权**，优先做减法（撤冲突描写），高权与负权按需独立判定，绝不用高权硬刚自己写进去的冲突词。
 4. **负权重的三种实用场景**：
    - **定向移除**：`-1::halo::`（对自带绑定特征的 IP 角色首轮即可启用，必要时 `-2`；配合头顶真实背景占位，正向不写 `no halo` 防欲盖弥彰，完整分流见下文「强先验三重解绑协议」）。
    - **剥离冲突默认渲染**：画面要纯平无阴影时 `-1.5::soft shading, cel shading, gradient::`（无线稿再加 `lineart`）；要保柔彩渐变只去黑线暗影时 `-1.5::black outline, thick outlines, dark shadow::`；要对抗光滑商业二次元渲染时 `-1.5::anime coloring, glistening hair, photorealistic, 3d::`。
@@ -35,9 +35,9 @@
 
 | 字段 | 单人普通插画 | 多人普通插画（2人及以上） | 漫画分格导出 |
 | :--- | :--- | :--- | :--- |
-| **Base Prompt（主串）** | 人数（单人无动物按需加 `solo`）、关键持有/支撑物、动作/姿势/表情/视线、景别机位、场景时段光线、空间关系句、技法、排除负权重 | **总人数（只写一次）**、共享物件、景别机位、场景光线、**简明相对站位与互动关系句**、技法、排除负权重；**不写完整外貌** | 去重总人数、三段式主串（页面规格 → 逐格镜头 → 角色连续设定）、末尾文字块 |
-| **Character N（角色栏）** | `girl`/`boy`/`other` + 外貌一行；服装配饰另起一行；动作表情留在主串 | 每人一栏，**按观者视角从左往右编号**（最左为 `Character 1`）：性别 + 外貌一行；服装配饰一行；**该角色专属动作/表情/视线与 `source#`/`target#`/`mutual#` 另起第三行**（避免主串堆砌多人动作导致串味） | 每次出场的独立容器（以格名开头，详见 `comic-panels.md`） |
-| **Undesired Content** | 用户要求 UC 或需排查时才给 | 同左；**必须删去 `extra characters`** | 同左；删 `extra characters` / `multiple views` / `halftone` / `screentone` |
+| **Base Prompt（主串）** | 人数（单人无动物按需加 `solo`）、关键持有/支撑物、动作/姿势/表情/视线、景别机位、场景时段光线、空间关系句、技法、排除负权重 | **总人数（只写一次）**、共享物件、景别机位、场景光线、**简明相对站位与互动关系句**、技法、排除负权重；**不写完整外貌** | 去重总人数、三段式主串（页面规格 → 逐格镜头 → 角色连续设定） |
+| **Character N（角色栏）** | `girl`/`boy`/`other` + 外貌一行；服装配饰另起一行；动作表情留在主串 | 每主体一栏，**按观者视角从左往右（或与点位一致）编号**：类型词 + 外貌一行；服装配饰一行；**该角色专属动作/表情/视线与按需 `source#`/`target#`/`mutual#` 另起第三行** | 需独立定位/隔离时每次出场一框（`girl`/`boy`/`other` 起首 + 紧接一致格名，详见 `comic-panels.md`） |
+| **Undesired Content** | 用户要求 UC、全年龄或需反偏置候选（且非锁死无 UC 的 V5 `Medium` 档）时给 | 同左；**必须删去 `extra characters`**；实图串色时可按需配 `Character N Undesired Content` | 同左；删 `extra characters` / `multiple views` / `halftone` / `screentone` |
 
 ### 标准交付模板
 
@@ -82,18 +82,19 @@ girl, <右侧角色规范名或外貌锚点>,
 ```
 
 ### 字段细节规范
-1. **人数词只在主串最前出现一次**：用 Danbooru 标准词 `1girl`、`2girls`、`1girl, 1boy`、`no humans`（无人画面不写角色栏）。角色栏首词只用不带数字的 `girl` / `boy` / `other`。
-2. **不滥用 `other`**：用户未指定性别时按题材定明确的男或女；`other` 只用于无性别、非人生物、明确中性设定，或漫画纯物件/空镜框。
+1. **主串起首顺序与 `other` 控位规则**：主串最前按 **`显式选用的数据域前缀（如 background dataset / fur dataset，若有）→ 场内人数或 no humans → 核心物件与场景`** 排列（人数词只出现一次，用 `1girl`、`2girls`、`1girl, 1boy`、`no humans`，不凭空补 `2others`）。角色栏首词只用不带数字的 `girl` / `boy` / `other`：
+   - **纯无人画面（`no humans`）**：纯风景/无定点主体空景省略角色栏；但若含需要用 V5 `Custom` 精确摆点的**非人生物（猫、机甲、怪物）或独立大物件**，**严禁建 `girl`/`boy` 框，允许建 `other, ...` 角色框配合 `Custom` 控位**（主串保持 `no humans` 并用自然语言强化位置，空山谷等无非人主体的纯景不硬塞 `animal focus`）。
+   - **人兽同框（如女孩与真猫）**：场内仅 1 名人类时主串写 `1girl, cat`（不写 `solo` 也不写 `no humans`）；被动怀抱的小动物可直接按单人模板合写，若人与动物各自有独立动作或需独立 `Custom` 摆点则给动物单开 `other, ...` 框，各写各的动作、接触归主串。
+2. **不滥用 `other` 与高龄外貌写法**：人类未指定性别时按题材定明确的男或女，`other` 只用于无性别、非人生物、明确中性设定或独立控位物件/空镜框。明确要求画**高龄沧桑角色**时，首轮在角色框用 Danbooru 正向规范词 `old, old man / old woman, wrinkled skin`（胡茬 `stubble`、眼袋 `bags under eyes` 按需选；25 岁熬夜微疲惫或暗黑美少女绝不触发老化词）。
 3. **`solo` 与 `solo focus`**：多人图绝不写 `solo`（自相矛盾）；多人图要聚焦单人时写 `2girls, solo focus`。人与动物同框时不写 `solo`。
-4. **互动动作前缀（仅官方三种有效）**：
-   - `source#动作`（施动方）、`target#动作`（受动方，双方用同一个动作 tag 如 `source#hug` / `target#hug`）、`mutual#动作`（双向互动如 `mutual#holding hands`、`mutual#eye contact`）。
+4. **互动动作前缀（仅官方三种有效，有施受/双向互动才加）**：
+   - `source#动作`（施动方）、`target#动作`（受动方，双方用同一个动作 tag 如 `source#hug` / `target#hug`）、`mutual#动作`（双向互动如 `mutual#holding hands`、`mutual#eye contact`）；像两人单纯并排共撑一把伞无施受关系时直接写各自握柄动作，无需强凑前缀。
    - 严禁自造 `char1#`、`female#`、`left#` 等无效前缀。
    - **链式三人互动**：A 摸 B 头、B 抱 C 时，B 可同时写 `target#headpat, source#hug`。
-   - **表达信息差**：`source#`/`target#` 配合各栏独立表情/视线，可清晰区分谁主动、谁不知情。
-   - 前缀后接真实 Danbooru 动作词，且始终在主串关系句中补清接触点（如“谁的哪只手碰对方哪里”）。
-5. **句中指代不用编号、不用生僻 OC 名字**：多人关系句用**角色栏里已有的 1 个视觉锚点**指人（如 `the girl in the red scarf`、`the boy with glasses`），不写 `Character 1 hands it to Character 2`，也不把整套服装抄进主串。
-6. **单串 `|` 分隔模式（仅无角色框时）**：若明确要求单文本框输入，用 `主串 | girl, 角色1 | girl, 角色2`；**只要界面存在任何角色框，`|` 自动失效，严禁混用**。切忌在末尾再加一个 `|` 写全局光效（那会多开一段错误角色），也禁止用 `|` 写双色（如 `(black hair | red hair)` 会误切角色段）。
-7. **样式/画师原串（用户提供时）**：放在主串内容与排除行之后，空一行原样保留顺序、权重、空格与年份，不改动。
+   - 前缀后接真实动作词，且始终在主串关系句中补清接触点（共享物件如一把红伞只在主串定义一次，避免各框重复写变两把伞）。
+5. **句中指代与角色专属 UC（防属性串染）**：多人关系句用**角色栏里已有的 1 个一致视觉锚点**指人（如 `the girl in the red scarf`），不写 `Character 1 hands it to Character 2`。若实图发生特征串染（如 A 的眼镜串给 B）且处于支持自定义 UC 的档位（如 V5 High），可在交付中按需增加 `Character 2 Undesired Content:` 精准填入 `glasses` 等具体饰物（**切忌填裸颜色词 `red` 以免误杀共享红伞**）。
+6. **单串 `|` 分隔模式（仅无角色框且 ≤6 角色时）**：若明确要求单文本框输入，用 `主串 | girl, 角色1 | girl, 角色2`；**只要界面存在任何角色框，`|` 自动失效，严禁混用**。注意 Aaalice Launcher 的单串粘贴编解码器最多解析 **6 个角色段**，7 个及以上角色/画格必须交付独立角色框。切忌在末尾多加空 `|` 写全局光效，也禁止用单竖线写双色。
+7. **主串末尾唯一标准顺序**：`画面内容与关系句 → 本图正向负权重排除行（若有）→ 用户给定的样式/画师原串（若有，空一行原样保留）→ 手写 Text: 文字块（仅使用手写模式时，必须位于绝对最末尾，其后严禁再跟任何词）`。
 
 ---
 
@@ -109,18 +110,18 @@ girl, <右侧角色规范名或外貌锚点>,
   2. **画面明确对抗“光滑商业动漫精修感”时**（如极简纯平图底融合、粗粝实拍照片混搭、原始抽象、水粉点彩/版画/涂鸦/旧印刷拼贴）：提示用户尝试**关闭或降为 Light**，防止 Standard 把画面强行拉回圆滑精修立体动漫 CG。
 
 ### 2. UC（Undesired Content）候选与冲突清理表
-- 默认不主动输出 UC；用户要求 UC、要求全年龄（最前加 `nsfw`）或提供旧 UC 时才输出。
-- 无自定义 UC 时可提供的干净规范候选底串（全部为词库已核验词；注：`deformed` 在 Danbooru 意为“Q版”，不放进通用底串以免误杀）：
+- **统一触发条件**：仅在用户要求 UC、要求全年龄（最前加 `nsfw`）、提供旧 UC，或需反偏置/防串色候选时才输出 UC 代码块（注：V5 Full 的 **`Medium` 省费档不支持自定义 UC 与预设切换**，只有 `High` 档及 V4.5 可调）。
+- 无自定义 UC 时可提供的干净规范候选底串（全部为词库已核验词；`deformed` 意为“Q版”，不放进通用底串）：
   ```text
   lowres, worst quality, bad quality, jpeg artifacts, watermark, signature, bad anatomy, bad hands, extra digits, artistic error, scan artifacts, very displeasing
   ```
 - **按画面目标强制剔除冲突项**（编辑用户原 UC 时只删冲突词和相邻逗号，保留同段其余词与权重）：
 
-| 画面目标 | 必须从手写 UC 剔除的词 | 必须提醒用户检查的官网 UC 预设 |
+| 画面目标 | 必须从手写 UC 剔除的词 | 必须提醒用户检查的官网 UC 预设（V5 High / V4.5） |
 | :--- | :--- | :--- |
-| **多人图 / 漫画 / 多视图** | `extra characters`（权重高的 `extra characters` 会直接和 `2girls`/`3girls` 打架） | 漫画/多视图提醒将 Heavy / Human Focus / Furry Focus 换为 **Light 或 None**（预设隐藏含 `multiple views`、`comic`、`halftone`、`screentone`） |
-| **画面有可读文字 / 招牌 / 徽记** | `text`、`logo` | 主体就是 logo/徽记时提醒避开 Heavy / Human Focus；同时必提醒**关闭 Quality Tags** |
-| **大留白 / 极简纯底 / 图底融合 / 未完成** | `negative space`、`blank page`、`simple background`、`unfinished` | 提醒将 Heavy / Human Focus 换为 **Light 或 None**（隐藏含 `negative space, blank page`） |
+| **多人图 / 漫画 / 多视图** | `extra characters`（权重高的 `extra characters` 会直接和 `2girls`/`3girls` 打架） | **V5**：将 Heavy / Human Focus（含 `multiple views, halftone, screentone`）或 Furry Focus（含 `comic, multiple scenes`）换为 **Light 或 None**；**V4.5**：Light 仍含 `multiple views`，须换 **None** |
+| **画面有可读文字 / 招牌 / 徽记** | `text`、`logo` | 主体就是 logo/徽记时避开 Heavy / Human Focus；同时必提醒**关闭 Quality Tags** |
+| **大留白 / 极简纯底 / 图底融合 / 未完成** | `negative space`、`blank page`、`simple background`、`unfinished` | **V5**：将 Heavy / Human Focus 换为 **Light 或 None**；**V4.5**：Light 仍含 `negative space, blank page`，须换 **None** |
 | **网点漫画 / 拼贴海报 / 粗纸印刷** | `halftone`、`screentone`、`dithering`、`film grain`、`negative space`、`blank page` | 提醒选择 **None**（Heavy / Human Focus 几乎全线暗杀上述质感） |
 | **旧相纸 / 实景抓拍 / CRT 故障 / 刻意噪点** | `lowres`、`jpeg artifacts`、`blurry`、`scan artifacts`、`film grain`（按需逐项撤除） | 提醒选择 **None** |
 | **动态模糊 / 浅景深** | `blurry`、`motion blur`（若压掉所需效果） | — |
@@ -130,11 +131,11 @@ girl, <右侧角色规范名或外貌锚点>,
 
 | 撞上哪条 NAI 默认惯性 | 典型症状 | 直接执行的调控动作（`THEN`） |
 | :--- | :--- | :--- |
-| **① 抢镜居中惯性** | 远景小人被放大、人物爱直盯镜头、纯景硬塞二次元女孩 | 远景 `<45%` 删 `full body` + 抬远景骨架 + 角色框整体降权 `0.65–0.75`；不看镜头写具体视线落点或 `-1::looking at viewer::`；纯景最前写 `no humans` 不建角色栏；去脑补或自带特征走下文「强先验三重解绑协议」 |
-| **② 立体线稿惯性** | 要纯平/图底融合/剪影/无描边，却自动长出立体阴影和黑线稿 | **跳过“光线因果路径/边缘光/投影”编译**；按需在末尾精准负权剥离（纯平无影用 `-1.5::soft shading, cel shading, gradient::`；保留柔彩渐变仅去暗影黑线用 `-1.5::black outline, thick outlines, dark shadow::`） |
+| **① 抢镜、转正脸与视角退化惯性** | 远景小人变大头；纯背影强拧头回眸；极端仰俯拍退回平视；纯景冒人或强耦合脑补 | 整幅远景 `<45%` 删 `full body` + 抬远景骨架 + 需缩小框降权 `0.65–0.75`（一近一远双人图只降权远处框）；纯背影且无镜面露脸时删全部面部可见词，必要时 `-1::looking at viewer, looking back::`；极端俯仰拍补 1 条**当前景别内实际可见**的几何证据（`1.2–1.5` 微调）；纯无人前写 `no humans`；去脑补或自带特征走下文「强先验三重解绑协议」 |
+| **② 中亮立体光影惯性（双向）** | **过立体**：要纯平/融合/无描边却长出立体阴影黑线；<br>**过亮补光**：要极黑暗夜/半脸深影/强明暗比却被自动补柔和均光 | **过立体**：跳过光线因果路径，末尾按需负权剥离（纯平无影 `-1.5::soft shading, cel shading, gradient::`；保柔彩仅去黑线暗影 `-1.5::black outline, thick outlines, dark shadow::`）；<br>**过亮补光**：首轮写清唯一光源只照近侧局部、其余沉入 `darkness, shadow, shaded face, chiaroscuro`（保护提灯等局部亮点，勿乱压全局 `bright`；仅纯无光暗景或返图整脸均光时再压 `-1.2::overexposure::`） |
 | **③ 商业精修统一惯性** | 要媒介割裂（如实拍+纸片人）、粗粝印刷、原始抽象/点彩/涂鸦，却被修成光滑统一商业 CG | **严禁写统一环境光与电影调色**，分层各自描写材质；对低频核心机制词块按红线放行单块高权（`1.8–4.0`），按需负权压 `-1.5::anime coloring, glistening hair, 3d::`；在 `补充:` 提醒**关闭或降级 Quality Tags** |
-| **④ 填满修补惯性** | 要大留白、极简纯底、未完成、网点、纸纹、胶片颗粒或实拍虚焦，却被自动填满磨平 | 核对上表官方 UC 隐藏项，在 `补充:` 提醒将 Heavy / Human Focus 切为 **`Light` 或 `None`**，并删手写 UC 冲突项（反之背景偷懒变白时写 `-1::simple background::`） |
-| **⑤ 3D 实体化惯性** | 要把平面印刷/涂绘图案拿来做借位错视，或用 2D 几何裁切窗/平面滤镜，却被脑补成真 3D 实物或立体棱镜 | 句中明确写死它是**平面印刷/涂绘图形或 2D 裁切蒙版**（无投影无厚度）+ 精准对齐部位，必要时负权排除真实实物；若成败依赖**毫米级跨层几何对齐**，在 `补充:` 坦诚提示纯 T2I 抽卡波动，并给底图/色块草图 `Img2Img` 或局部 `Inpaint` 路线 |
+| **④ 填满修补惯性** | 要大留白、极简纯底、未完成、网点、纸纹、胶片颗粒或实拍虚焦，却被自动填满磨平 | 核对上表官方 UC 隐藏项，在 `补充:` 提醒按版本/档位将 UC 预设切为 **`Light` 或 `None`**，并删手写 UC 冲突项（反之背景偷懒变白时写 `-1::simple background::`） |
+| **⑤ 实体化惯性（平面 3D 化 + 异质材质生物实体化）** | **平面 3D 化**：平面印刷图案/借位错视/2D 裁切窗被脑补成真 3D 实物；<br>**生物实体化**：云鹤/水龙/火凤等非实体生物被画成活体羽毛/鳞片动物 | **平面 3D 化**：写死无厚度平面图形/2D 蒙版与精确对齐部位，毫米级对齐在 `补充:` 分流底图/草图 `Img2Img` 或 `Inpaint`；<br>**生物实体化**：整体由云/水/火/烟构成的纯异质生物**以材质作主语**（写翻涌云雾聚成某轮廓）+ 清实体解剖词且禁 `rather than feathers` + 单块高权压材质动态 + 首轮负权剥生物质地（如 `-2::feathers, wings, beak::` / `-2::scales::`，不负权物种名以保轮廓；**若为玻璃羽+金属喙等局部混合构造，保留用户指定的实体部件不误删**；写实云雾/流体慎用诱发平涂的 `limited palette`） |
 
 #### 调控颗粒度微对照（仅演示减法与精准剥离手法，严禁复用示例具体意象）
 - **撞上 ②（纯平融合误补光影）**：~~`blending, rim light, soft shading, sunset glow`~~ → `3::blending::, 1.5::no lineart, flat color, black background::, ... -1.5::soft shading, cel shading, gradient, lineart::`（撤掉立体光影、单块高权配负权）
@@ -169,22 +170,20 @@ girl, <右侧角色规范名或外貌锚点>,
 
 ## 四、画面内文字渲染
 
-V5 原生支持英文、中文、日文等多语言渲染（V5 Full 上限约 750 字符、Curated 约 374 字符，含空格换行；短句清晰可靠，长段易糊）。
+V5 原生支持英文、中文、日文等多语言渲染（V5 Full 上限约 750 字符、Curated 约 374 字符，含空格换行；**V4 / V4.5 原生仅限英文且上限约 118 字符**，V4.5 需中文时请切 V5 或留空泡后期排字）。
 
-1. **双维定位 + 引号载体 + 简明字形（核心）**：在主串布局句中，用英文双引号包裹**逐字原文**，同时写清**载体部位 + 画面方位**、字色与**简明字体类别**（如 `bold serif font`, `clean sans-serif`, `brush calligraphy`, `handwritten`——不堆砌大段笔画切角几何描述，以免把中文字形画碎），例如：
-   `The wooden shop sign at the upper right reads "营业中" in bold black brushstrokes.`
-   `A small white speech bubble beside her head at upper left reads "早上好！".`
-2. **主串末尾文字清单**：所有描述和权重完全闭合后，在主串最末尾按工作流规范逐块列出原文——**`Text` 紧接英文双引号，中间绝不加冒号，闭引号后加逗号**：
-   ```text
-   Text"营业中",
-   Text"早上好！",
-   ```
-   - **严禁输出 `Text:` 冒号格式**（实测常会把 `"Text:"` 字符本身画进画面，且不符本工作流格式；若用户明确只要纯引号自动模式而不要末尾 `Text"文案",`，直接遵从）。
+1. **V5 原生引号自动模式（默认首选，最干净）**：
+   - 在载体布局句中用英文双引号包裹**逐字原文**，同时写清**载体部位 + 画面方位**、字色与**简明字体类别**（如 `bold serif font`, `clean sans-serif`, `brush calligraphy`, `handwritten`——不堆砌大段笔画几何切角以免把中文字形画碎），并按语种补 `text, english text` / `chinese text` 等提示词：
+     `The wooden shop sign at the upper right reads "营业中" in bold black brushstrokes,`
+     `A small white speech bubble beside her head at upper left reads "早上好！",`
+   - **每个预期出现的文字实例只在所属载体中加一次引号**——V5 网页端与 Aaalice Launcher 的 `NovelAiAutoText` 会自动收集引号内容并在底层生成 `, teXt: 文案`；**严禁在末尾再重复写无冒号的 `Text"文案",`**（无冒号不会关闭自动提取，会导致同一句台词被提取收集两遍！）。
+2. **官方末尾手写 `Text:` 模式（需精确指定多条台词顺序，或适配 V4.5 英文出字时选用）**：
+   - 在 Base Prompt 所有内容、负权重与样式串之后的**绝对最末尾**写 `Text: 第一条原文`（多条独立文案之间用**空行**分隔；**`Text:` 之后严禁再跟任何普通标签或句子**，否则会被直接印进画面！使用手写 `Text:` 时客户端自动停用引号提取）。
    - 保持文案内的大小写、空格、下划线、中文标点原样，不在代码块里加反斜杠转义。
-3. **不画字就绝不用英文双引号**：普通叙事、心理活动、对白大意严禁包进 `"..."`，否则会被模型当成需要画出来的文字。
+3. **不画字就绝不用引号**：普通叙事、心理活动、对白大意严禁包进引号（含 `""`、`“”`、`「」`、`''`），否则会被自动出字提取器当成画面文字印出来。
 4. **遮挡保护与防背景乱码小字**：
    - 大标题穿插在人物轮廓后时，明确声明“仅轻压笔画边缘、每颗字母保留可辨主体”，防整颗字母被头遮没读成少字；
-   - 不需要出字的次级装饰区域写明干净几何线条或留白（**不在正面写 `no small lettering`** 以免反向激活 `lettering`）；严格商业细字排版建议留白后期排字。
+   - 不需要出字的次级装饰区域写明干净几何线条或留白（**不在正面写 `no small lettering`** 以免反向激活 `lettering`）；多格中文台词若偶发跨格说话人错位，改用手写 `Text:` 固定顺序或留 `empty speech bubbles` 后期排字。
 
 ---
 
@@ -192,8 +191,8 @@ V5 原生支持英文、中文、日文等多语言渲染（V5 Full 上限约 75
 
 ### 透明通道三词（勿混用）
 - `transparent background`：生成透明底 PNG 素材（与界面 Transparent BG 开关同效；普通 `white background` 不是透明底）。
-- `has alpha`：写在光效/粒子/烟雾词之后，提示特效使用 alpha 通道生成。
-- `alpha transparency`：让画面中的魔法特效、火焰、雨伞等物体在导出文件中真正呈半透明透空，通常与 `transparent background` 联用做素材；**带完整场景背景时要画透明伞直接写 `transparent umbrella`**，不要误用 `alpha transparency`。
+- `has alpha`：官方标记图像使用 alpha 通道生成（常配合光效/粒子/烟雾等半透明素材）。
+- `alpha transparency`：让画面中的魔法特效、火焰、雨伞等物体在导出文件中真正呈半透明透空，通常与 `transparent background` 联用做素材（导出后核对文件 alpha 通道）；**带完整不透明场景背景时要画透明伞直接写 `transparent umbrella`**，不要误用 `alpha transparency`。
 
 ### V5 语种策略
 - 以**英文**为主（Tag 与常规短句最稳定）；遇到极复杂结构或英文直译易产生歧义的概念（如“下围棋”直译 `play go` 易歧义），V5 允许在自然语言句中直接夹写简明中文补强。

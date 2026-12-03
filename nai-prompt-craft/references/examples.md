@@ -1,6 +1,6 @@
 # 实战成稿范例集
 
-以下范例均按 v3.3.0 规范编写（不含自动质量词、统一数字权重、外貌走角色栏、每行末尾逗号），用于示范结构与分工，不把范例中的人物、配色或题材带入其他任务。
+以下范例均按 v3.4.0 规范编写并通过本地 Launcher 词库（`tag_lookup.py lint`）实测核验（不含自动质量词、统一数字权重、外貌走角色栏、普通插画每行末尾逗号），用于示范结构与分工，不把范例中的人物、配色或题材带入其他任务。
 
 ---
 
@@ -11,8 +11,8 @@
 Base Prompt:
 ```text
 1girl, solo, ice skates,
-figure skating, gliding, outstretched arms, light smile, looking to the side, full body, low-angle view, from side, outdoor ice rink, dusk, backlighting, rim light,
-She balances on her own left skate with the supporting knee slightly bent while her right leg extends behind her just above the ice, traveling right with more open ice ahead than behind,
+figure skating, gliding, outstretched arms, light smile, looking to the side, full body, from below, from side, outdoors, dusk, backlighting, rim light,
+She balances on her own left skate across an outdoor ice rink with the supporting knee slightly bent while her right leg extends behind her just above the ice, traveling right with more open ice ahead than behind,
 1.3::Her left blade touches the ice, leaving a thin curved scratch and a small spray of ice shavings::,
 Distant city lamps soften into small amber points across the cool blue twilight ice while a warm overhead rink lamp rims her braid and shoulders,
 clean anime linework, softly graded shadows,
@@ -21,11 +21,12 @@ clean anime linework, softly graded shadows,
 Character 1:
 ```text
 girl, mature female, grey hair, long hair, single braid, pale skin,
-dark blue fitted skating dress with long translucent sleeves, short layered skirt, silver trim, white ice skates,
+dark blue fitted skating dress with long translucent sleeves, short layered skirt, silver trim, white footwear, ice skates,
 ```
 
 补充:
-- 推荐画幅起点：竖幅 `832×1216`（完整展现全身与滑行冰面）；如需提供负面候选，可手动选用 `lowres, worst quality, bad quality, jpeg artifacts, watermark, signature, cropped legs`。
+- 推荐画幅起点：竖幅 `832×1216`（完整展现全身与滑行冰面）；如需提供负面候选，可手动选用 `lowres, worst quality, bad quality, jpeg artifacts, watermark, signature, cropped legs`（V5 请确认 `Effort: High` 后填写）。
+- 词库核验：已通过本地 Launcher 词库（`tag_lookup.py lint`）校验，0 语法警告、0 别名与未知词。
 
 ---
 
@@ -37,7 +38,7 @@ Base Prompt:
 ```text
 2girls, map, train interior, table, window,
 upper body, sunset, sunlight, soft overhead lamp,
-Two adult travelers sit facing each other across a narrow train table at eye level, the woman in the blue coat on the viewer's left passing a cream folded map to the woman in the rust-red scarf on the viewer's right, their hands and map meeting at the clear center while both look down at the map,
+Two adult travelers sit facing each other across a narrow train table at eye level, the woman in the blue coat on the viewer's left passing a cream folded map to the woman in the red scarf on the viewer's right, their hands and map meeting at the clear center of the table,
 gentle gouache shading, thin warm-brown linework, muted color,
 ```
 
@@ -61,14 +62,14 @@ sitting, leaning forward, target#giving, reaching, both hands reaching toward ma
 
 ---
 
-## 例 3：一近一远“位置 + 大小”精确纵深（前景大特写 + 背景小全身）
+## 例 3：一近一远“位置 + 大小”精确纵深（前景半身 + 背景远景小人）
 
-展示：画布纵横错位 + 独立景深/景别词 + 主串尺度对比句，兼控人物在画面中的精确位置与大小占比。
+展示：画布纵横错位 + 独立景深/景别词 + 主串尺度对比句（不加全局 `very wide shot`），兼控人物在画面中的精确位置与大小占比。
 
 Base Prompt:
 ```text
 2girls, train station platform, depth of field, sunset, warm sunlight, cool shadows,
-The woman in the winter coat fills the left foreground from the waist up, while the girl in the brown hair stands far down the platform on the upper right, clearly much smaller in the frame,
+The woman in the winter coat fills the left foreground from the waist up, while the girl with brown hair stands far down the platform on the upper right, clearly much smaller in the frame,
 clean anime linework,
 ```
 
@@ -82,7 +83,7 @@ in the foreground, upper body, looking at viewer, light smile,
 Character 2:
 ```text
 girl, 0.7::brown hair, school uniform, shoulder bag::,
-in the background, standing in the distance, facing away, walking,
+in the background, standing in the distance, from behind, facing away,
 ```
 
 补充:
@@ -112,7 +113,7 @@ girl, 0.7::black hair, medium hair, wavy hair, one side up, yellow scrunchie, pe
 补充:
 - 推荐画幅：竖幅 `832×1216`。
 - 角色位置（V5 自由画布）：保留 `Character 1` 切 `Custom` 打开 Character Positions，锚点放中偏右下（约 `x:0.62, y:0.68`），大前景留白交给左侧床单。
-- 关键机制：不写 `full body`、Character 1 绝不加 `>1.0` 权重而整体压到 `0.7`，并剥离被高草遮住的鞋袜与微距眼/痣词；若需在极小尺度上追求 100% 精细发饰，可先出无 OC 远景底图再仅对小人做 Inpaint 换人。
+- 关键机制：不写 `full body`、Character 1 绝不加 `>1.0` 权重而整体压到 `0.7`，并剥离被高草遮住的鞋袜与微距眼/痣词；若需在极小尺度上追求高精度发饰穿搭，可先出无 OC 远景底图再仅对小人做 Inpaint 换人。
 
 ---
 
@@ -120,15 +121,15 @@ girl, 0.7::black hair, medium hair, wavy hair, one side up, yellow scrunchie, pe
 
 Base Prompt:
 ```text
-no humans, wooden boat, willow tree, misty mountains, negative space,
+no humans, boat, willow tree, mountain, fog, negative space,
 1.4::The crooked willow and small wooden boat occupy only the lower-left quarter while the upper and right areas remain open, calm, untouched ivory paper::,
-A faint band of distant mountains emerges through mist along the lower edge, two thin horizontal ink strokes suggest water beneath the boat, and a single small muted red seal rests near the bottom-left margin,
-ink wash painting, dry brush, limited palette, visible paper fibers,
+A faint band of distant mountains emerges through mist along the lower edge, two thin horizontal ink strokes suggest water beneath the boat, and a single small muted red seal stamp mark rests near the bottom-left margin,
+ink wash painting, traditional media, limited palette, visible paper fibers,
 ```
 
 补充:
 - 推荐画幅：横幅 `1216×832`。
-- **关键设置提醒**：若官网 UC 预设为 Heavy 或 Human Focus，请切换为 **Light 或 None**（避免隐藏的 `negative space, blank page` 把留白强行填满）；手写 UC 也勿加入 `text` / `signature` 以免抹掉朱印。
+- **关键设置提醒**：**V5** 请将官网 UC 预设切换为 **Light 或 None**，**V4.5 请切换为 None**（避免隐藏的 `negative space, blank page` 把留白强行填满）；左下角为无字朱印色块，常规保留 `signature` 仅抑制文字签名即可，若实测连红章色块一并抹去可临时从手写 UC 移出 `signature`。
 
 ---
 
@@ -144,7 +145,6 @@ In the upper panel, a waist-up view shows the florist wearing her green apron ov
 In the lower panel, a closer upper-body view shows the same florist wearing her green apron over a cream shirt, setting a pot of yellow flowers onto the now-open windowsill with both hands and looking down at the flowers with a gentle smile, the quiet morning street softly visible beyond the glass,
 
 The same adult florist with short auburn bob hair, green apron, and cream shirt appears once in each panel, clean black ink lines and light halftone shading, yellow reserved for the flowers and morning sunlight,
-Text"早安。",
 ```
 
 Character 1:
@@ -163,7 +163,7 @@ placing a pot of yellow flowers on windowsill with both hands, gentle smile, loo
 
 补充:
 - 推荐画幅：竖幅 `832×1216`。
-- **关键设置提醒**：本页含中文对白，请**关闭官网 Quality Tags 开关**（防止 `no text` 吞字）；并将 **UC 预设换为 Light 或 None**（避开 `multiple views, halftone`）。
+- **关键设置提醒**：本页含中文对白（仅限 **V5** 原生中文出字；句内单次双引号 `"早安。"` 会自动触发文字提取，**切勿在末尾重复追加无冒号 `Text"早安。"`**），请**关闭官网 Quality Tags 开关**（防止 `no text` 吞字），并将 **V5 UC 预设换为 Light 或 None**（避开 `multiple views, halftone`；若改写英文对白用于 V4.5 则 UC 须设 **None**）。
 - 角色位置（V5 自由画布）：切 `Custom` → 打开 Character Positions，Character 1 放上格中央（约 `x:0.50, y:0.25`），Character 2 放下格中央（约 `x:0.50, y:0.70`）。
 
 ---
@@ -174,9 +174,9 @@ placing a pot of yellow flowers on windowsill with both hands, gentle smile, loo
 
 Base Prompt:
 ```text
-1girl, rain, lantern, wet street, night,
-holding lantern, upper body, from side, looking away, parted lips, blue theme, limited palette, muted color, cold blue moonlight, backlighting, depth of field,
-Viewed past the blurred dark silhouette of a rain-streaked shop doorway edge at the lower-left foreground, the girl stands in the right third holding a glowing warm amber lantern, looking left down the empty wet alley with open space stretching ahead of her gaze,
+1girl, rain, lantern, street, wet, night,
+holding lantern, upper body, from side, looking away, parted lips, blue theme, limited palette, muted color, moonlight, backlighting, depth of field,
+Viewed past the blurred dark silhouette of a rain-streaked shop doorway edge at the lower-left foreground, the girl stands in the right third under cold blue moonlight holding a glowing warm amber lantern, looking left down the empty wet alley with open space stretching ahead of her gaze,
 Warm amber light from the lantern illuminates her fingers and casts a soft orange reflection across her cheek while the surrounding street and rain settle into deep muted blue shadows,
 painterly, soft shading,
 -1::looking at viewer::,
@@ -185,7 +185,7 @@ painterly, soft shading,
 Character 1:
 ```text
 girl, mature female, short hair, black hair, wet hair,
-dark navy raincoat, hood down,
+blue raincoat, dark navy raincoat, hood down,
 ```
 
 补充:
@@ -198,14 +198,14 @@ dark navy raincoat, hood down,
 
 **有限平面镜（只写镜内可见部分，不给镜像另开角色框）：**
 ```text
-1girl, solo, rectangular wall mirror, oblique eye-level view, upper body,
-An adult violinist in a navy blazer stands beside a rectangular wall mirror, adjusting her collar with her own right hand,
+1girl, solo, mirror, upper body,
+Viewed from an oblique eye-level angle, an adult violinist in a navy blazer stands beside a rectangular wall mirror, adjusting her collar with her own right hand,
 The mirror reflects the visible portion of the same woman performing the exact same collar-adjusting motion, with the mirror's lower frame cutting off her reflection below the chest,
 ```
 
-**幻想水面倒影（锁死现实不变，仅指定水中变化）：**
+**幻想水面倒影（正向锁定现实原貌，仅指定水中变化）：**
 ```text
-no humans, bare tree, still pond, water reflection, wide shot,
-A bare tree stands on the bank of a still pond with no blossoms on its real branches,
-Below the shoreline, its reflection follows the exact same trunk and branching pattern across the water, except only the reflected branches carry white blossoms while the real tree on the bank and surrounding grass remain unchanged,
+no humans, bare tree, pond, water, reflection, wide shot,
+A bare winter tree with leafless dark branches stands on the grassy bank of a still pond,
+Below the shoreline, its reflection follows the exact same trunk and branching pattern across the calm water, except white blossoms bloom along the reflected branches in the pond while the real branches above the bank stay bare,
 ```

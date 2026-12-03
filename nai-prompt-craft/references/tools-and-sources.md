@@ -47,7 +47,7 @@ python -X utf8 scripts/site_reference.py audit
 
 | 命令行 (`scripts/tag_lookup.py`) | Launcher 内置助手 (`search_tags`) | 用途 |
 | :--- | :--- | :--- |
-| `lint --file draft.txt` | `mode: "search"` 配 `queries`（每次最多 10 词） | 交付前整串校验正负面 |
+| `lint --file draft.txt` | `mode: "search"` 配 `queries`（每次最多 10 词查词条；权重闭合、数字贴 `::`、出字与栏名结构由助手人工逐项复核） | 交付前整串校验正负面 |
 | `tag "thighhighs"` | `mode: "search"` | 查规范名、分类、帖子数与中文释义 |
 | `suggest "blury"` | `mode: "search"`（换关键词重查） | 拼错或不确定词找候选 |
 | `zh "过膝袜"` | `mode: "translate"` | 中文反查规范英文 Tag |
@@ -57,13 +57,13 @@ python -X utf8 scripts/site_reference.py audit
 > **低频/特殊机制排雷习惯**：写陌生视觉手法、特殊媒介或构图机关词时，除整串 `lint` 外务必配合 `tag`（查看 `category` 防画师标签伪装成颜色/风格词，如 `2d`/`fuchsia`；看 `posts` 判断是否属低频弱信号）与 `related` / `suggest`（发现高价值伴生词如 `blending → no lineart + flat color`，并排雷受污染词如 `collage`/`triangle`）。
 
 ### `lint` 返回状态处理原则
-- `ok`：词库精确命中。
+- `ok`：词库精确命中（区分 `source: "catalog"` Danbooru 主词条与 `"catalog-e621"` 仅兽迷库词条；写非 furry 常规动漫时留意仅命中 `catalog-e621` 的词在普通日漫域可能偏弱）。
 - `alias`：写的是别名，按提示改规范名（如 `thigh highs` → `thighhighs`）；若规范名丢失了额外含义则按提示拆词或改自然语言。
 - `nai`：NovelAI 官方专用词（质量/美学/复杂度/数据域/角色类型 `girl`/`boy`/`other` / 透明词 / 改名词如 `peace sign`），按对应约定处理。
 - `rare`：仅在 e621 或极低热度命中且存在高热度近似 Danbooru 词，多半是拼写错误（如 `blury` → `blurry`），逐项核对。
 - `unknown`：未命中；真实 Tag 按原义核对候选，有意的专名、花名或短自然语言可保留，**不为把报告清零而破坏原意**。
 - `phrase`：自然语言片段，跳过逐词校验。
-- `warnings`：务必逐条修复——涵盖权重未闭合（`unclosed_weight`）、数字紧贴 `::`（`digit_before_close`）、旧式 `{}`/`[]`/`(x:1.2)`（`legacy_weight`）、Randomizer 语法 `||` 未成对闭合（`unclosed_randomizer`）、`Text:` 冒号（`text_colon`）和栏目标头提醒（`field_label`）。
+- `warnings`：务必逐条修复——涵盖权重未闭合（`unclosed_weight`）、数字紧贴 `::`（`digit_before_close`）、旧式 `{}`/`[]`/`(x:1.2)`（`legacy_weight`）、Randomizer 语法 `||` 未成对闭合（`unclosed_randomizer`）、无冒号 `Text"..."` 重复提取隐患（`text_no_colon`，应改用句内单次 `"文案"` 或最末尾空行 `Text: 文案`）和栏目标头混入正文提醒（`field_label`）。
 
 ---
 
@@ -91,4 +91,4 @@ python -X utf8 scripts/package_skill.py
 - 提示词基础与标签：https://docs.novelai.net/en/image/basics/ · https://docs.novelai.net/en/image/tags/
 - 文字渲染：https://docs.novelai.net/en/image/textrendering/
 - 质量词与 UC 预设：https://docs.novelai.net/en/image/qualitytags/ · https://docs.novelai.net/en/image/undesiredcontent/
-- 局部重绘与采样：https://docs.novelai.net/en/image/inpaint/ · https://docs.novelai.net/en/image/stepsguidance/ · https://docs.novelai.net/en/image/sampling/
+- 局部重绘、采样与精简档：https://docs.novelai.net/en/image/inpaint/ · https://docs.novelai.net/en/image/stepsguidance/ · https://docs.novelai.net/en/image/sampling/ · https://docs.novelai.net/en/image/effort/

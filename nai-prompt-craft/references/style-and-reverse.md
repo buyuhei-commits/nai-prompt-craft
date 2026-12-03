@@ -4,11 +4,11 @@
 
 ## 一、参考图反推铁律（看图写串 / 读元数据整理）
 
-适用于发来参考图要求写 NAI5 提示词，或基于图片元数据/反推工具结果整理成稿。“反推这张图”“还原原图”“只给串”均**不等于**自动同意写入原画风。
+适用于发来参考图要求写 NAI 提示词，或基于图片元数据/反推工具结果整理成稿。“反推这张图”“还原原图”“只给串”均**不等于**自动同意写入原画风。（注：**独立新图创作**若用户主动提供自己的画师串或风格词，直接保留；若用户已明确声明“只借参考图的构图/动作/光位画新图，不要原画风”，直接省略原画风而不重复追问。）
 
 ### 1. 五条不可违反的底线
 1. **正面绝不带原画师名、水印与落款**：严禁把 `artist:`、裸画师名、别名、`by ...`、`in the style of ...` 写入正面主串、角色栏或应用前后缀；不挪进负面，也不私自换另一个画师顶替。原图中的作者水印、账号署名或反 AI 声明文字一律剔除，不纳入画面文案。
-2. **原图画风先问再交最终稿**：当前图尚未确定是否要原画风（且无适用的跨图长期偏好）时，只问一个简短问题并**等待答复**，选择前不交最终稿：
+2. **原图画风先问再交最终稿**：当前反推任务尚未确定是否要原画风（且用户未在当轮指令或长期偏好中表态）时，只问一个简短问题并**等待答复**，选择前不交最终稿：
    > “要把原图的画风（如平涂赛璐璐、低饱和冷蓝调色）也写进正面吗？”
    - 选“写入”：只写可见的画法、线条、媒介与整体调色，仍不加画师名。
    - 选“不写”：彻底省略这些画风项，不换成近义自然语言或“中性调色”绕回。
@@ -86,10 +86,10 @@
 | `monochrome`（彩图里） | 极强全局黑白灰度开关，易把彩图整张抽成纯黑白（哪怕写成 `monochrome blue`） | 压单色调改用 `blue theme`、`limited palette`、`muted color` 或环境光色温；局部黑白在自然语言写 `black-and-white desaturated` |
 | `2d` | **实为画师 `nidy` 的别名！** | 用 `flat color, cel shading, anime coloring` + 自然语言 `flat hand-drawn 2D anime` |
 | `fuchsia` | **实为画师 `Fuchsia` 标签！** | 形容品红/紫红一律用自然语言（如 `pastel magenta-pink`），不写独立词 `fuchsia` |
-| `real life insert` | 共现前排为 `artist self-insert`（画师真人自设/四格），非“2D 贴实景照片” | 2D 融入实景照片改用 `photo background, real world location, mixed media, meme` |
+| `real life insert` | 共现前排为 `artist self-insert`（画师真人自设/四格），非“2D 贴实景照片” | 2D 融入实景照片改用 `photo background, real world location, mixed media`（搞怪/梗图向可按需加 `meme`） |
 | `collage`（高权重时） | 共现受大量多格肌肉男拼图帖污染，开高权极易串味 | 拼贴海报改用 `mixed media, paper cutout, torn paper, photo inset, paper texture, halftone` + 自然语言 |
 | `triangle`（人像高权时） | 共现强绑 `triangle facial mark` 与原神 `citlali`，粉发/人像开高权易串脸纹 | 几何裁切窗改用自然语言，把权重给 `white background, negative space, cutout, blending` |
-| `heart` | 58 万帖皆为爱心符号 `♥`，非解剖心脏 | 写实器官改用自然语言描述 |
+| `heart` | 单写 58 万帖皆为爱心符号 `♥`，非解剖心脏 | 解剖心脏改用规范词 `heart (organ)` 配合自然语言 |
 | `crop` | **实为 `riding crop`（马鞭）别名！** | 画面裁切用 `cropped` / `cropped head` / `out of frame` |
 | `nostalgic` | **实为仅 13 帖的冷门同人游戏 `NostAlgic` 版权词！** | 用具体视觉时段/光色落地（如 `golden hour`, `warm afternoon light`），不单写 `nostalgic` |
 | `headshot` / `deformed` / `over shoulder` / `blowing` | 依次意为“爆头” / “Q版” / “扛在肩上” / “嘴吹气” | 依次改用 `close-up`、`bad anatomy`、过肩自然语言、`wind` |
@@ -101,6 +101,7 @@
   例：`A warm desk lamp illuminates her hands from the lower left, while pale blue window light catches the far edge of her hair; shadows settle into muted violet.`
 - **避免常见误解**：
   - 逆光不等于全黑看不见脸，需清脸时补微弱环境反光或正面补光；
+  - **暗调 / 夜景 / 逆光剪影防自动打亮**：NAI 默认极易给暗场人物正面补影棚柔光；若意图为低调暗场或单束微光，仅写唯一局部光源落点（勿写泛光柔化词），并在主串尾部按需压 `-1.2::overexposure, bright background::`（纯剪影可补 `-1.5::face detail::`）；
   - 体积光（`sunbeam`）需要雾、尘或水汽作为散射介质；
   - 灯光与情绪绑定：病娇、恐怖、告别等强情绪场景，让色温与光照方向服务表情（如冷紫顶光配疯狂表情、日出逆光配透明消散感）。
 - **高密光影锚点**：`dappled sunlight`、`against backlight at dusk, strong rim light, intense shadows`、`depthness`（V5 官方阴影纵深词，按需使用）。
@@ -127,8 +128,8 @@
 | 模式 | 主串风格词 | 颜色处理范围 |
 | :--- | :--- | :--- |
 | **全彩** | 正常写（漫画写 `manga`） | 全部保留原色 |
-| **半黑白** | `1.16::greyscale with colored eyes, greyscale with colored hair::`（或保留用户指定原串，不加 `monochrome`） | **仅放行头发与眼睛自身原色**（含挑染、异色瞳；**发带/发夹不算头发，眼镜不算眼睛**）；肤色、兽耳、服装、道具、背景、光效及发/眼带来的反光全部转灰阶 |
-| **黑白** | `monochrome`（漫画 `manga, monochrome`） | 全部人物（含头发与眼睛）、服饰、背景与光效彻底去色相，禁止残留 `colored *` / `sepia` / `selective color` |
+| **半黑白（局部保色）** | 指定单物/强调色保色用 `greyscale, spot color, limited palette`；仅发+眼保色预设用 `1.16::greyscale with colored eyes, greyscale with colored hair::`（均不加 `monochrome`） | **先列出本图/本格明确指定的保色对象（如红伞、黄花、单格强调色或仅发+眼）并仅对其放行原色**；其余人物部位、服饰、道具、背景与环境反光全部转灰阶（选“仅发+眼保色”时，发带/发夹不算头发、眼镜不算眼睛） |
+| **纯黑白** | 单幅插画/水墨写 `monochrome, greyscale`（**单幅勿乱加 `comic` 防触发分格**）；分格日漫写 `comic, manga, monochrome, greyscale, screentones` | 全部人物（含头发与眼睛）、服饰、背景与光效彻底去色相，禁止残留 `colored *` / `sepia` / `spot color` |
 
 ### 逐项转换方法
 1. **色相词换明度词**：把不保色对象的色相直接替换为 `pale`、`light gray`、`mid-gray`、`dark`（保留黑、白、灰、无色透明），保住明暗对比与跨页深浅一致。

@@ -93,7 +93,10 @@ PREFIX_RE = re.compile(r"^([a-z0-9_]+)#\s*(.*)$", re.I)
 BRACES_RE = re.compile(r"^[{[\s]+|[}\]\s]+$")
 SKIP_PREFIXES = ("text:",)
 # 用十六进制表示反斜杠，避免导入器把正则误判为本机路径。
-TEXT_LITERAL_RE = re.compile(r'(?<!\w)Text"(?:\x5c.|[^"\x5c])*"', re.I)
+# 跳过末尾官方手写 `Text: ...` 块、旧式 `Text"..."` 以及句中双引号字面量，防止文案内容被拆成标签。
+MANUAL_TEXT_BLOCK_RE = re.compile(r"(?<![\w-])text\s*:(?!:)[\s\S]*$", re.I)
+QUOTED_TEXT_RE = re.compile(r'"(?:\x5c.|[^"\x5c\n])*"')
+TEXT_NO_COLON_RE = re.compile(r'(?<!\w)Text\s*"(?:\x5c.|[^"\x5c])*"', re.I)
 
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
 PHRASE_RE = re.compile(r"^(?:the|a|an|her|his|their|she|he|they|it|both|each)\s+", re.I)
@@ -114,8 +117,7 @@ WORD_RE = re.compile(r"[A-Za-z][A-Za-z'-]*")
 WEIGHT_MARK_RE = re.compile(r"([-+]?\d+(?:\.\d+)?)?::")
 LEGACY_WEIGHT_RE = re.compile(r"\{[^{}\n]+\}|\[[^\[\]\n]+\]|\([^()\n]+:\s*\d+(?:\.\d+)?\)")
 LEGACY_PAREN_RE = re.compile(r"^\(([^()]+):\s*\d+(?:\.\d+)?\)$")
-TEXT_COLON_RE = re.compile(r"(?<![\w-])Text\s*:", re.I)
-FIELD_LABEL_RE = re.compile(r"^\s*(?:Character\s*\d+|char\s*\d+|Base\s*Prompt|Prompt|Negative(?:\s*Prompt)?|UC|Undesired\s*Content)\s*[:：]", re.I | re.M)
+FIELD_LABEL_RE = re.compile(r"^\s*(?:Character\s*\d+(?:\s+Undesired\s+Content)?|char\s*\d+|Base\s*Prompt|Prompt|Negative(?:\s*Prompt)?|UC|Undesired\s*Content)\s*[:：]", re.I | re.M)
 
 
 class DataError(Exception):
@@ -166,12 +168,18 @@ def weight_marks(text):
     return marks
 
 
+def strip_text_literals(text):
+    cleaned = MANUAL_TEXT_BLOCK_RE.sub("", str(text))
+    cleaned = TEXT_NO_COLON_RE.sub("", cleaned)
+    return QUOTED_TEXT_RE.sub('""', cleaned)
+
+
 def split_prompt(text):
     """Split an NAI prompt string into cleaned tag tokens (weights/braces/labels removed)."""
     if not text:
         return []
     # 先跳过出字字面量，避免把其中的逗号、下划线或权重当作标签。
-    text = TEXT_LITERAL_RE.sub("", str(text))
+    text = strip_text_literals(text)
     text = FIELD_LABEL_RE.sub("\n", text)
     # 权重开头与结尾都当作分隔符；数字粘在结尾上时按作者本意保留数字，另由语法警告提示。
     pieces, cursor = [], 0
@@ -563,7 +571,7 @@ def lint_tokens(store, text):
 
 def syntax_warnings(text):
     warnings = []
-    body = TEXT_LITERAL_RE.sub("", text)
+    body = strip_text_literals(text)
     marks = weight_marks(body)
     for index, (start, end, kind) in enumerate(marks):
         if kind == "glued":
@@ -583,11 +591,9 @@ def syntax_warnings(text):
     for match in LEGACY_WEIGHT_RE.finditer(stripped):
         warnings.append({"type": "legacy_weight", "text": match.group(0),
                          "note": "旧式 {} / [] / (tag:1.2) 权重，交付前改成 1.2::tag:: 数字权重"})
-    for match in TEXT_COLON_RE.finditer(text):
-        line_end = text.find("\n", match.end())
-        snippet = text[match.start():line_end if line_end != -1 else len(text)].strip()
-        warnings.append({"type": "text_colon", "text": snippet[:40],
-                         "note": "出字按用户约定写成 Text\"文案\",，Text 后不加冒号"})
+    for match in TEXT_NO_COLON_RE.finditer(text):
+        warnings.append({"type": "text_no_colon", "text": match.group(0)[:40],
+                         "note": "无冒号 Text\"文案\" 在 V5/Launcher 中无法关闭自动提取，会导致引号台词被重复收集两遍；请仅保留载体句内单次双引号，或在最末尾改用官方 `Text: 文案`"})
     for match in FIELD_LABEL_RE.finditer(text):
         warnings.append({"type": "field_label", "text": match.group(0).strip(),
                          "note": "已识别为栏目标头并剔除，未计入校验；粘贴进输入框时只取标头后的内容"})
@@ -601,7 +607,7 @@ def syntax_warnings(text):
 
 def nl_estimate(text):
     """Rough natural-language share: words in sentences with a predicate vs. tag words."""
-    body = TEXT_LITERAL_RE.sub(" ", text)
+    body = strip_text_literals(text)
     body = re.sub(r"[-+]?\d+(?:\.\d+)?::|::", " ", body)
     nl_words = tag_words = 0
     for chunk in re.split(r"[,\n|]", body):
