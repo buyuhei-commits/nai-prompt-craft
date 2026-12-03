@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v3.2.0-blue" alt="Version v3.2.0">
+  <img src="https://img.shields.io/badge/Version-v3.3.0-blue" alt="Version v3.3.0">
   <img src="https://img.shields.io/badge/Target-NovelAI%20Diffusion%20V5%20%2F%20V4.5-purple" alt="NovelAI V5 / V4.5">
   <img src="https://img.shields.io/badge/Standard-Agent%20Skills-green" alt="Agent Skills">
   <img src="https://img.shields.io/badge/Launcher-Aaalice%20NAI%20Launcher-orange" alt="Aaalice NAI Launcher">
@@ -22,15 +22,15 @@
   - **完整创作模式**（模糊主题/脑洞）：阶段一先定唯一视觉焦点，输出 2–3 套按叙事视角与情绪重心差异化的缩略图构图方案并**强制停顿等你选定**，绝不同轮自选偷跑；阶段二确认后再定色并编译交付。
   - **快车道直出模式**：已定构图/风格或明确要求“直接给串”时，跳过停顿直接编译校验交付。
   - **局部修订 / 外科手术 Debug / 反推模式**：严格锁定未报错部分、最小替换，不推倒重写。
-- **意图按需两层编译 + NAI 五条默认惯性打勾自检（告别题材模板僵化）**
+- **意图按需两层编译 + NAI 五条默认惯性自检 + 强先验三重解绑协议**
   - 画论术语只用于中文推演；进英文串先锚定经词库核验的 Danbooru 强骨架 Tag，再用自然语言补空间关系、接触受力与几何机制——**且按当前意图按需启用，凡与核心视觉目标冲突的默认件（如纯平/图底融合时的立体光源、媒介割裂时的统一环境光）必须主动留空不写**。
-  - 不强行划分“常规/抽象”题材，改为编译前统一对照 **NAI 5 条顽固默认惯性**（抢镜居中 / 立体线稿 / 商业精修统一 / 填满修补 / 3D 实体化）做机械化减法、负权精准剥离、Quality Tags / UC 预设开关分流，并引入**低频核心机制单块高权放行红线（`1.8–4.0`）**。
-  - 结合实时词库贴数与共现（`tag` / `related` / `suggest`）动态排雷，内置实查 Danbooru 高危毒词与共现污染速查表（如 `2d` 实为画师 `nidy`、`fuchsia` 实为画师标签、`real life insert` 实为真人自设、`collage`/`triangle` 共现污染、`crop` 实为马鞭、`headshot` 爆头、`deformed` Q版、`blowing` 嘴吹气）。
-- **实测验证的人物位置与大小精控（抗「细节引力」四件套）**
-  - 解决远景图一加 OC 发型穿搭人物就暴涨、删角色框又失去 V5 坐标控位的两难：
+  - 不强行划分“常规/抽象”题材，编译前统一对照 **NAI 5 条顽固默认惯性**（抢镜居中 / 立体线稿 / 商业精修统一 / 填满修补 / 3D 实体化）做机械化减法、负权精准剥离、Quality Tags / UC 预设开关分流，并引入**低频核心机制单块高权放行红线（`1.8–4.0`）**与 **NAI 分流版「强先验三重解绑协议」**（常规角色上游语义降级 + 首轮物理占位防欲盖弥彰；自带特征 IP 首轮直上 `-1/-2::...::` + 背景占位）。
+  - 结合实时词库贴数与共现（`tag` / `related` / `suggest`）动态排雷，内置实查 Danbooru 高危毒词与共现污染速查表（`2d`、`fuchsia`、`real life insert`、`collage`、`triangle`、`heart`、`crop`、`nostalgic`、`headshot`、`deformed`、`blowing`）。
+- **实测验证的人物位置与大小精控 + 无人空景尺度锚定**
+  - 解决远景图一加 OC 发型穿搭人物就暴涨、删角色框又失去 V5 坐标控位的两难（抗「细节引力」四件套）：
     1. 远景/小人物（预期占比 `< 45%`）**删 `full body`**，主串改用高权远景骨架 `1.3–1.4::very wide shot, distant, scenery::`；
     2. **保留 `Character 1` 守住 V5 自由画布 `Custom` 控位**，去掉所有 `>1.0` 权重并对角色外观整体降权 `0.65–0.75::...::`；
-    3. 自动剥离拉近镜头的微距面部词（瞳色、泪痣、睫毛）与被高草/前景遮挡的鞋袜词；
+    3. 自动剥离拉近镜头的微距面部词与被高草/前景遮挡的鞋袜词；常规场景支持**同深度水平对位句**，无人空景/纯静物内置**防英雄道具膨胀三法**（建筑模数尺 + 日常物件比对 + 单向斜影骨架）；
     4. 进阶无缝衔接 **色块草图 + Img2Img** 与 **远景底图 + Inpaint 局部换 OC** 两步零妥协流。
 - **9 维构图两级调度 + 影视与东方美学实体翻译**
   - **4 项必选底盘**（画幅与空间体系、景别与裁切张力、机位/观察者身份/视线、明暗块面调性）+ **1–2 项按需特色抓手**，防 AI 退化成“9 格填表机器”。
@@ -85,7 +85,7 @@
 
 ### 方式一：Aaalice NAI Launcher 导入（推荐）
 
-1. 从本仓库 **Releases** 下载最新的 `nai-prompt-craft-v3.2.0-aaalice.zip`（或克隆仓库后按下方命令自行打包）。
+1. 从本仓库 **Releases** 下载最新的 `nai-prompt-craft-v3.3.0-aaalice.zip`（或克隆仓库后按下方命令自行打包）。
 2. 打开 [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher)，在技能管理中直接导入该 ZIP 压缩包即可（升级时替换旧版，避免同时启用多套同类规则）。
 3. 在内置助手中会自动调用 `search_tags` 完成词库核对。
 
@@ -146,6 +146,7 @@ python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 
 ## 版本演进摘要
 
+- **`v3.3.0`**：经 NAI V5 交叉核验与排雷后，精炼融入 6 项通用高价值方法论并做 NAI 原生化适配——新增 **NAI 分流版「强先验三重解绑协议」**（防正向写 `no halo` 欲盖弥彰，兼顾自带特征 IP 首轮负权）、**提示词瘦身优先删减顺序**（第一刀砍解释性元话语）、**创作叙事破口与情绪译物理量（防冗余护栏）**、**换画幅重算物理接触链与 NAI 手部防多指红线**、**同深度水平对位句与无人空景防英雄道具膨胀**、**看图反推防幻觉五纪律**（先问脸在不在 / 不确定清单降粒度 / 防误判饱和度与黑度 / 只偷一件 / 闭图反读）、**海报统一结构油墨与防吞字乱码**及**返图五栏收敛法（Keep / Amplify / Quiet / Remove / Add）**；毒词表增补 `nostalgic`（冷门同人游戏版权词）。
 - **`v3.2.0`**：从“固定题材套路”升级为**意图按需两层编译 + NAI 五条顽固默认惯性打勾自检**（抢镜居中 / 立体线稿 / 商业精修统一 / 填满修补 / 3D 实体化），通吃图底融合、媒介割裂、平面构成、抽象/超现实及任意中间灰区而不锁死模板；新增**低频核心机制单块高权放行红线（`1.8–4.0`）**、去商业精修感 Quality Tags / UC 开关分流、反推结构级渲染机制灰区与水印剔除，并补齐实查 Danbooru 毒词与共现污染速查表（`2d`、`fuchsia`、`real life insert`、`collage`、`triangle`、`heart`、`crop`）。
 - **`v3.1.2`**：纳入三轮实图对照验证的**远景小人物抗细节引力四件套**（远景 `<45%` 删 `full body` + 高权远景骨架 + 保留 `Character 1` 控位但整体降权 `0.65–0.75::...::` + 剥离微距与被遮挡鞋袜词），补入底图 Inpaint 换 OC 两步流与 `wind`/`blowing` 词义避坑，新增实测范例 4。
 - **`v3.1.1`**：补齐阶段二**两层强骨架编译门控**与导演承诺逐项核对；全库 257 词实测扫描并清除 `headshot`（爆头）、`deformed`（Q版）、`medium shot`、`vn bg` 等伪词/毒词与媒介别名；`tag_lookup.py` 新增 `unclosed_randomizer` 校验。
@@ -159,4 +160,4 @@ python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 - [NovelAI 官方文档](https://docs.novelai.net/)
 - [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher)
 - [QuickTagCloud 法典公开快照](https://novelai.quicktagcloud.com/)
-- 构思与方法论参考：[Miint-Sunny/nai5-prompting](https://github.com/Miint-Sunny/nai5-prompting)、[1756141021/tag-skill](https://github.com/1756141021/tag-skill)、[nevertoday/350-layout-compositions](https://github.com/nevertoday/350-layout-compositions)
+- 构思与方法论参考：[Miint-Sunny/nai5-prompting](https://github.com/Miint-Sunny/nai5-prompting)、[1756141021/tag-skill](https://github.com/1756141021/tag-skill)、[nevertoday/350-layout-compositions](https://github.com/nevertoday/350-layout-compositions)、[Luxvanyu/prompt-craft](https://github.com/Luxvanyu/prompt-craft)

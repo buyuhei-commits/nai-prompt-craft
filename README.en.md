@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v3.2.0-blue" alt="Version v3.2.0">
+  <img src="https://img.shields.io/badge/Version-v3.3.0-blue" alt="Version v3.3.0">
   <img src="https://img.shields.io/badge/Target-NovelAI%20Diffusion%20V5%20%2F%20V4.5-purple" alt="NovelAI V5 / V4.5">
   <img src="https://img.shields.io/badge/Standard-Agent%20Skills-green" alt="Agent Skills">
   <img src="https://img.shields.io/badge/Launcher-Aaalice%20NAI%20Launcher-orange" alt="Aaalice NAI Launcher">
@@ -24,15 +24,15 @@ Built with progressive disclosure (a lean `SKILL.md` router + 9 orthogonal refer
   - **Full Creation Mode** (vague theme/mood): Stage 1 defines a single focal point and proposes 2–3 thumbnail composition options differentiated by narrative perspective and emotional framing, then **hard-stops for your selection** (never rushing ahead to final tags in the same turn). Stage 2 compiles the chosen direction into NAI prompts.
   - **Fast-Track Mode**: When composition/style is already settled or you ask for a direct prompt, skips Stage 1 and compiles straight to verified output.
   - **Surgical Debug / Local Edit / Reverse Mode**: Locks untouched parts, applies minimal replacements, and never rewrites working sections.
-- **Intent-Driven Two-Layer Compilation + 5-Inertia Prior Checklist (No Rigid Creative Templates)**
+- **Intent-Driven Two-Layer Compilation + 5-Inertia Checklist + Anti-Prior Decoupling**
   - Art-theory vocabulary stays strictly inside the planning phase. When compiling English prompts, the skill anchors **verified canonical Danbooru skeleton tags** first and adds concise natural language for layout, contact, and geometry—**strictly on-demand, intentionally omitting conflicting defaults** (such as 3D lighting paths for flat negative-space blending, or unified lighting for deliberately split 2D-on-photo media).
-  - Instead of fragile "conventional vs. abstract" taxonomies or rigid genre recipes, every prompt is checked against **5 fixed NovelAI dataset inertias** (camera-hogging/centering, automatic 3D lineart/shading, commercial-polish harmonization, blank/grain fill-in, and 3D-objectifying flat graphics)—triggering surgical subtraction, targeted negative weights, `Quality Tags` / `UC Preset` switches, and a **single-block high-weight gate (`1.8–4.0`)** strictly for low-post core mechanism tags.
-  - Uses live tag post-count & co-occurrence checks (`tag` / `related` / `suggest`) plus an empirically verified Danbooru poison-tag & co-occurrence trap table (catching `2d` = artist `nidy`, `fuchsia` = artist tag, `real life insert` = self-insert 4koma, `collage` / `triangle` co-occurrence pollution, `crop` = riding crop, `headshot`, `deformed`, `over shoulder`, and `blowing`).
-- **Empirically Verified Character Position & Scale Control (Anti-"Detail Gravity" Formula)**
-  - Solves the classic NAI V5 dilemma where adding OC hairstyle/outfit details bloats a distant figure from 33% to 70% frame height, while deleting `Character 1` loses V5 `Custom` positioning:
+  - Instead of fragile "conventional vs. abstract" taxonomies or rigid genre recipes, every prompt is checked against **5 fixed NovelAI dataset inertias** (camera-hogging/centering, automatic 3D lineart/shading, commercial-polish harmonization, blank/grain fill-in, and 3D-objectifying flat graphics)—triggering surgical subtraction, targeted negative weights, `Quality Tags` / `UC Preset` switches, a **single-block high-weight gate (`1.8–4.0`)** strictly for low-post core mechanism tags, and a **NAI-adapted 3-step Anti-Prior Decoupling Protocol** (semantic de-amplification + physical occupancy without pink-elephant `no halo`, plus round-1 `-1/-2::...::` for built-in IP traits).
+  - Uses live tag post-count & co-occurrence checks (`tag` / `related` / `suggest`) plus an empirically verified Danbooru poison-tag & co-occurrence trap table (catching `2d` = artist `nidy`, `fuchsia` = artist tag, `real life insert` = self-insert 4koma, `collage` / `triangle` co-occurrence pollution, `crop` = riding crop, `nostalgic` = 13-post fangame copyright, `headshot`, `deformed`, `over shoulder`, and `blowing`).
+- **Empirically Verified Character Position, Scale & Empty-Scene Anchoring**
+  - Solves the classic NAI V5 dilemma where adding OC hairstyle/outfit details bloats a distant figure from 33% to 70% frame height, while deleting `Character 1` loses V5 `Custom` positioning (Anti-"Detail Gravity" 4-step formula):
     1. For wide/distant/small-character shots (`< 45%` height), **drop `full body`** (an 800k-post portrait giant that overrides `wide shot`) and anchor the Base Prompt with `1.3–1.4::very wide shot, distant, scenery::`;
     2. **Keep `Character 1` intact for V5 free-canvas `Custom` placement**, remove any `>1.0` positive weights inside it, and **down-weight the OC appearance/outfit block to `0.65–0.75::...::`**;
-    3. Strip camera-pulling micro-details (eye color, under-eye moles, eyelashes) and occluded footwear (e.g., socks/shoes hidden in tall grass);
+    3. Strip camera-pulling micro-details and occluded footwear; adds **same-depth horizontal alignment anchors** for indoor scale and **empty-scene / still-life anti-prop-inflation rules** (architectural rulers + everyday object comparisons + diagonal shadow actors);
     4. Escalates cleanly to **color-block sketch + Img2Img** or **wide-shot base + localized Inpaint OC swap** when pixel-exact framing is required.
 - **9-Dimension Two-Tier Composition + Film & East Asian Art Translation**
   - **4 Mandatory Chassis Items** (aspect ratio & spatial system, shot size & cropping tension, camera/observer POV & gaze, value/Notan key) + **1–2 Optional Visual Hooks** to prevent bloated "form-filling" prompts.
@@ -87,7 +87,7 @@ Built with progressive disclosure (a lean `SKILL.md` router + 9 orthogonal refer
 
 ### Option 1: Import into Aaalice NAI Launcher (Recommended)
 
-1. Download the latest `nai-prompt-craft-v3.2.0-aaalice.zip` from **Releases** (or package it locally using Option 3 below).
+1. Download the latest `nai-prompt-craft-v3.3.0-aaalice.zip` from **Releases** (or package it locally using Option 3 below).
 2. Open [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher) and import the ZIP archive in Skill Management (replace older versions rather than running two prompt-craft skills simultaneously).
 3. Inside Launcher's built-in assistant, tag checks run automatically via `search_tags`.
 
@@ -148,6 +148,7 @@ python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 
 ## Changelog Highlights
 
+- **`v3.3.0`**: Red-teamed and adapted 6 high-signal prompt-craft disciplines specifically for NovelAI V5 (filtering out MOSS-specific pitfalls like finger-counting, metric cm units, and off-frame color-reference noun leaks): added a **NAI-branching 3-step Anti-Prior Decoupling Protocol**, **prompt trimming priority order** (cutting meta-commentary first), **narrative-breach ideation & guarded emotion-to-geometry translation**, **aspect-ratio contact-chain recalculation & NAI hand safety rules**, **same-depth horizontal scale anchors & empty-scene anti-prop-inflation**, **5 anti-hallucination reverse-prompting rules** (face-visibility check, uncertainty down-granularity, saturation/black-level bias guard, steal-one-decision rule, blind back-reading), **unified structural ink & partial-occlusion text protection**, and **5-column feedback convergence (Keep / Amplify / Quiet / Remove / Add)**; added `nostalgic` to the Danbooru poison-tag table.
 - **`v3.2.0`**: Replaced rigid genre-template assumptions with **Intent-Driven Two-Layer Compilation + a 5-Inertia Prior Checklist** (centering/detail-gravity, 3D lineart/shading, commercial-polish harmonization, negative-space/grain fill-in, and 3D-objectification of flat graphics), seamlessly handling figure-ground blending, split mixed-media collages, optical illusions, abstract/surreal art, and any hybrid gray zone without locking the LLM into fixed recipes; added a **single-block high-weight gate (`1.8–4.0`)** for low-post core mechanism tags, Quality Tags/UC switching for raw/non-glossy styles, structural-mechanism handling & watermark stripping in reverse prompting, and an empirically audited Danbooru poison-tag & co-occurrence trap table (`2d`, `fuchsia`, `real life insert`, `collage`, `triangle`, `heart`, `crop`).
 - **`v3.1.2`**: Codified the empirically verified **Anti-Detail-Gravity 4-step formula** for wide/distant small-character shots (drop `full body`, boost `1.3–1.4::very wide shot, distant, scenery::`, keep `Character 1` for V5 `Custom` placement while down-weighting OC tags to `0.65–0.75::...::`, and strip micro-face & occluded footwear tags); added wide-base + Inpaint OC-swap workflow, `wind` vs `blowing` disambiguation, and verified Example 4.
 - **`v3.1.1`**: Enforced **two-layer strong-skeleton compilation** and Stage-1 commitment checks in Stage 2; audited all 257 inline tags against live Launcher DB and removed `headshot` (gunshot), `deformed` (chibi), `medium shot`, `vn bg`, and medium aliases; added `unclosed_randomizer` detection to `tag_lookup.py`.
@@ -161,4 +162,4 @@ python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 - [NovelAI Official Documentation](https://docs.novelai.net/)
 - [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher)
 - [QuickTagCloud Public Codex Snapshot](https://novelai.quicktagcloud.com/)
-- Methodological inspiration & cross-calibration: [Miint-Sunny/nai5-prompting](https://github.com/Miint-Sunny/nai5-prompting), [1756141021/tag-skill](https://github.com/1756141021/tag-skill), and [nevertoday/350-layout-compositions](https://github.com/nevertoday/350-layout-compositions)
+- Methodological inspiration & cross-calibration: [Miint-Sunny/nai5-prompting](https://github.com/Miint-Sunny/nai5-prompting), [1756141021/tag-skill](https://github.com/1756141021/tag-skill), [nevertoday/350-layout-compositions](https://github.com/nevertoday/350-layout-compositions), and [Luxvanyu/prompt-craft](https://github.com/Luxvanyu/prompt-craft)
