@@ -6,13 +6,13 @@ co-occurrence pack that Aaalice NAI Launcher installs (read-only; nothing is bun
 
 Commands:
   meta                              data directory, database versions and coverage
-  tag NAME                          exact lookup: canonical form, category, posts, Chinese
+  tag NAME [NAME ...]               exact lookup (single, comma-separated, or multi-arg batch)
   suggest NAME [--limit 8]          candidates for a wrong / uncertain / misspelled tag
   zh KEYWORD [--limit 20]           Chinese -> English tag reverse lookup
   related "tag1, tag2" [--limit 10] co-occurrence suggestions (same scoring as search_tags)
-  lint "PROMPT" | lint --file draft.txt  [--limit 3]
+  lint ["PROMPT"] [--stdin] [--file draft.txt] [--compact] [--with-related "t1, t2"] [--limit 3]
                                     validate every tag in a prompt, with corrections
-                                    (legacy `@draft.txt` still works outside PowerShell)
+                                    (supports piped stdin, `--compact` summary, and targeted related lookup)
 
 Data directory: --data-dir, then NAI_LAUNCHER_DATA, then the Launcher's default location.
 Output is JSON on stdout. lint exits 0 even when it finds problems (report only);
@@ -426,7 +426,7 @@ def cmd_meta(store):
     emit(out)
 
 
-def cmd_tag(store, name):
+def _lookup_one_tag(store, name):
     lookup, artist_only, warning = resolve_token(store, name)
     found = store.describe(lookup, artist_only)
     out = {"query": name}
@@ -435,8 +435,21 @@ def cmd_tag(store, name):
     if found is None:
         out.update(found=False, suggestions=store.candidates(lookup, 8, artist_only, cutoff=0.6))
     else:
+        if not artist_only and found.get("category") in ("artist", "artist(e621)"):
+            target = found.get("danbooru") or found.get("tag")
+            out["artist_trap"] = (
+                f"未加 artist: 却命中画师标签 {target}；若本意是颜色/画法/普通概念请改写，"
+                f"确指该画师请显式写 artist:{target}"
+            )
         out.update(found=True, result=found)
-    emit(out)
+    return out
+
+
+def cmd_tag(store, names):
+    if len(names) == 1:
+        emit(_lookup_one_tag(store, names[0]))
+    else:
+        emit({"count": len(names), "results": [_lookup_one_tag(store, n) for n in names]})
 
 
 def cmd_suggest(store, name, limit):
@@ -478,20 +491,19 @@ def cmd_zh(store, keyword, limit):
                        "posts": p} for t, zh, c, p in rows]})
 
 
-def cmd_related(store, query, limit):
+def related_query(store, query, limit):
     if store.co is None:
-        emit({"query": query, "ok": False, "error": "cooccurrence_not_installed",
-              "hint": "共现数据包未安装，可在软件设置中下载"})
-        return
+        return {"query": query, "ok": False, "error": "cooccurrence_not_installed",
+                "hint": "共现数据包未安装，可在软件设置中下载"}
     inputs = []
     for part in query.split(","):
         key = db_key(part)
         if key and key not in inputs:
             inputs.append(key)
     if not inputs:
-        emit({"query": query, "ok": False, "error": "invalid_query"})
-        return
+        return {"query": query, "ok": False, "error": "invalid_query"}
     scores = {}
+    cat_cache = {}
     for tag in inputs:
         rows = store.co.execute(
             "select target.name, edge.count from tags source join edges edge on edge.source_tag_id = source.id "
@@ -502,7 +514,10 @@ def cmd_related(store, query, limit):
             name = name.lower()
             if name in inputs:
                 continue
-            other = store.posts(name) or 1000
+            if name not in cat_cache:
+                cat_cache[name] = store.catalog_row(name)
+            cat_row = cat_cache[name]
+            other = (cat_row[2] if cat_row else None) or 1000
             union = base + other - count
             jaccard = count / union if union > 0 else 0.0
             total, cooc, matches = scores.get(name, (0.0, 0, 0))
@@ -515,11 +530,19 @@ def cmd_related(store, query, limit):
     results = []
     for score, name, cooc in ranked[:limit]:
         item = {"tag": display(name), "danbooru": name, "score": round(score, 4), "cooccurrence": cooc}
+        cat_row = cat_cache.get(name)
+        if cat_row is not None:
+            item["category"] = CATEGORY_NAMES.get(cat_row[1], str(cat_row[1]))
+            item["posts"] = cat_row[2]
         zh = store.chinese(name)
         if zh:
             item["zh"] = zh
         results.append(item)
-    emit({"query": query, "ok": True, "inputs": inputs, "results": results})
+    return {"query": query, "ok": True, "inputs": inputs, "results": results}
+
+
+def cmd_related(store, query, limit):
+    emit(related_query(store, query, limit))
 
 
 def descriptive_phrase(token, key, found):
@@ -569,6 +592,10 @@ def lint_tokens(store, text):
     return tokens
 
 
+def stripped_labels(text):
+    return [match.group(0).strip() for match in FIELD_LABEL_RE.finditer(text)]
+
+
 def syntax_warnings(text):
     warnings = []
     body = strip_text_literals(text)
@@ -594,9 +621,6 @@ def syntax_warnings(text):
     for match in TEXT_NO_COLON_RE.finditer(text):
         warnings.append({"type": "text_no_colon", "text": match.group(0)[:40],
                          "note": "无冒号 Text\"文案\" 在 V5/Launcher 中无法关闭自动提取，会导致引号台词被重复收集两遍；请仅保留载体句内单次双引号，或在最末尾改用官方 `Text: 文案`"})
-    for match in FIELD_LABEL_RE.finditer(text):
-        warnings.append({"type": "field_label", "text": match.group(0).strip(),
-                         "note": "已识别为栏目标头并剔除，未计入校验；粘贴进输入框时只取标头后的内容"})
     # Check unclosed ||A|B|| Prompt Randomizer markers (excluding \||/ emoticon).
     rand_body = body.replace("\\||/", "")
     if len(re.findall(r"\|\|", rand_body)) % 2 == 1:
@@ -625,7 +649,7 @@ def nl_estimate(text):
             "method": "按英文空白分词；4 词以上且含谓语的句子计为自然语言，其余计为标签词；不计 Text 字面量与权重数字。仅作粗估"}
 
 
-def cmd_lint(store, text, suggest_limit):
+def cmd_lint(store, text, suggest_limit, compact=False, with_related=None):
     tokens = []
     seen = set()
     for token in lint_tokens(store, text):
@@ -634,7 +658,7 @@ def cmd_lint(store, text, suggest_limit):
             seen.add(key)
             tokens.append(token)
     results = []
-    counts = dict.fromkeys(("ok", "alias", "nai", "rare", "unknown", "phrase"), 0)
+    counts = dict.fromkeys(("ok", "alias", "nai", "rare", "unknown", "artist_trap", "phrase"), 0)
     for token in tokens:
         lookup, artist_only, warning = resolve_token(store, token)
         key = norm(lookup)
@@ -658,6 +682,12 @@ def cmd_lint(store, text, suggest_limit):
                     "suggestions": store.candidates(lookup, suggest_limit, artist_only, cutoff=0.6)}
         elif found["source"] == "nai":
             item = dict(found, tag=token, status="nai")
+        elif not artist_only and found.get("category") in ("artist", "artist(e621)"):
+            target = found.get("danbooru") or found.get("tag")
+            via = f"经别名命中画师标签 {found['canonical']}" if found["source"] == "alias" else f"命中画师标签 {found['tag']}"
+            note = (f"未加 artist: 却{via}；若本意是颜色/画法/普通概念请立即改写为对应规范词或自然语言，"
+                    f"确指该画师请显式写 artist:{target}")
+            item = dict(found, tag=token, status="artist_trap", note=note)
         elif found["source"] == "alias":
             written, canonical = set(norm(lookup).split()), set(found["canonical"].split())
             if canonical < written:
@@ -685,32 +715,115 @@ def cmd_lint(store, text, suggest_limit):
             item["warning"] = warning
         counts[item["status"]] += 1
         results.append(item)
-    emit({"total": len(tokens), **counts, "warnings": syntax_warnings(text),
-          "nl_estimate": nl_estimate(text), "results": results})
+
+    labels = stripped_labels(text)
+    warns = syntax_warnings(text)
+    nl = nl_estimate(text)
+
+    rel_map = None
+    if with_related:
+        rel_map = {}
+        for part in with_related.split(","):
+            term = part.strip()
+            if term and term not in rel_map:
+                rel_out = related_query(store, term, 6)
+                rel_map[term] = rel_out.get("results", rel_out)
+
+    if compact:
+        attention = []
+        low_post_ok = []
+        ok_nai = []
+        ok_tags = []
+        for item in results:
+            st = item["status"]
+            if st == "phrase":
+                continue
+            if st in ("alias", "rare", "unknown", "artist_trap") or "warning" in item:
+                attention.append(item)
+            elif st == "nai":
+                if item.get("kind") in ("quality", "aesthetic", "year", "rating"):
+                    attention.append(item)
+                else:
+                    ok_nai.append(item["tag"])
+            else:
+                if item.get("source") != "catalog" or (item.get("posts") or 0) < 3000:
+                    low_post_ok.append({"tag": item["tag"], "danbooru": item["danbooru"],
+                                        "category": item["category"], "posts": item.get("posts"),
+                                        "source": item.get("source")})
+                else:
+                    ok_tags.append(item["tag"])
+        payload = {"total": len(tokens), **counts, "warnings": warns}
+        if labels:
+            payload["stripped_labels"] = labels
+        payload["nl_estimate"] = {"nl_words": nl["nl_words"], "tag_words": nl["tag_words"], "ratio": nl["ratio"]}
+        payload["attention"] = attention
+        if low_post_ok:
+            payload["low_post_ok"] = low_post_ok
+        if ok_nai:
+            payload["ok_nai"] = ok_nai
+        payload["ok_tags"] = ok_tags
+        if rel_map is not None:
+            payload["related"] = rel_map
+        emit(payload)
+        return
+
+    payload = {"total": len(tokens), **counts, "warnings": warns}
+    if labels:
+        payload["stripped_labels"] = labels
+    payload["nl_estimate"] = nl
+    payload["results"] = results
+    if rel_map is not None:
+        payload["related"] = rel_map
+    emit(payload)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("meta", "tag", "suggest", "zh", "related", "lint"))
-    parser.add_argument("query", nargs="?")
+    parser.add_argument("query", nargs="*")
     parser.add_argument("--file", help="lint: read the prompt from a UTF-8 text file")
+    parser.add_argument("--stdin", action="store_true", help="lint: read the prompt from standard input")
+    parser.add_argument("--compact", action="store_true",
+                        help="lint: summarize normal high-post tags and expand only actionable items")
+    parser.add_argument("--with-related", dest="with_related",
+                        help="lint: comma-separated suspect tags to fetch top co-occurrences for")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--data-dir", help="NAI Launcher data directory")
     args = parser.parse_args()
-    if args.command == "lint" and args.file:
-        text = Path(args.file).read_text(encoding="utf-8-sig")
-    elif args.command == "lint" and args.query and args.query.startswith("@"):
-        text = Path(args.query[1:]).read_text(encoding="utf-8-sig")
+
+    if args.command == "tag":
+        names = [p.strip() for raw in args.query for p in raw.split(",") if p.strip()]
+        if not names and (args.stdin or not sys.stdin.isatty()):
+            names = [p.strip() for p in sys.stdin.read().lstrip("\ufeff").split(",") if p.strip()]
+        if not names:
+            parser.error("tag requires at least one tag name")
+        store = Store(args.data_dir)
+        cmd_tag(store, names)
+        return
+
+    joined_query = " ".join(args.query).strip()
+    if args.command == "lint":
+        if args.file:
+            text = Path(args.file).read_text(encoding="utf-8-sig")
+        elif args.stdin:
+            text = sys.stdin.read().lstrip("\ufeff")
+        elif len(args.query) == 1 and joined_query.startswith("@"):
+            text = Path(joined_query[1:]).read_text(encoding="utf-8-sig")
+        elif joined_query:
+            text = joined_query
+        elif not sys.stdin.isatty():
+            text = sys.stdin.read().lstrip("\ufeff")
+        else:
+            text = ""
     else:
-        text = args.query
+        text = joined_query
+
     if args.command != "meta" and not text:
         parser.error(f"{args.command} requires a query")
     store = Store(args.data_dir)
     if args.command == "meta":
         cmd_meta(store)
-    elif args.command == "tag":
-        cmd_tag(store, text)
     elif args.command == "suggest":
         cmd_suggest(store, text, args.limit or 8)
     elif args.command == "zh":
@@ -718,7 +831,7 @@ def main():
     elif args.command == "related":
         cmd_related(store, text, args.limit or 10)
     else:
-        cmd_lint(store, text, args.limit or 3)
+        cmd_lint(store, text, args.limit or 3, compact=args.compact, with_related=args.with_related)
 
 
 if __name__ == "__main__":

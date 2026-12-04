@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v3.4.1-blue" alt="Version v3.4.1">
+  <img src="https://img.shields.io/badge/Version-v3.4.2-blue" alt="Version v3.4.2">
   <img src="https://img.shields.io/badge/Target-NovelAI%20Diffusion%20V5%20%2F%20V4.5-purple" alt="NovelAI V5 / V4.5">
   <img src="https://img.shields.io/badge/Standard-Agent%20Skills-green" alt="Agent Skills">
   <img src="https://img.shields.io/badge/Launcher-Aaalice%20NAI%20Launcher-orange" alt="Aaalice NAI Launcher">
@@ -18,10 +18,10 @@
 
 ## 核心亮点
 
-- **三入口路由 + 两阶段“导演模式”硬停顿**
-  - **完整创作模式**（模糊主题/脑洞）：阶段一先定唯一视觉焦点，输出 2–3 套按叙事视角与情绪重心差异化的缩略图构图方案并**强制停顿等你选定**，绝不同轮自选偷跑；阶段二确认后再定色并编译交付。
-  - **快车道直出模式**：已定构图/风格或明确要求“直接给串”时，跳过停顿直接编译校验交付。
-  - **局部修订 / 外科手术 Debug / 反推模式**：严格锁定未报错部分、最小替换，不推倒重写。
+- **三入口路由 + 关键分叉早问 + 两阶段“导演模式”硬停顿**
+  - **点子先给画面 + 换批换挡发散**：仅求主题灵感时先给 1–2 句能直接定格看见的单帧画面（不提前填构图参数表；换批时主动切换画面成立方式或情绪频道，单幅叙事/搞笑严守**单帧自足**）；主题已定但构图未定时进阶段一，输出 2–3 套差异化缩略图方案并**强制停顿等你选定**；阶段二再定色并编译交付。
+  - **先认已定/已委托，待定分叉合并早问**：用户已明确或已委托自决的选择直接沿用；会改变主体、动作、构图或原画风归属的待定分叉看清全图后合并一次提问，确认前不空转跑全套流程。
+  - **快车道直出 & 精确局改 / 反推模式**：已定构图跳过停顿直接交付；改旧稿严守授权范围外逐字符不动（范围外校验问题只提示不擅改）。
 - **意图按需两层编译 + NAI 五条默认惯性自检 + 强先验三重解绑协议**
   - 画论术语只用于中文推演；进英文串先锚定经词库核验的 Danbooru 强骨架 Tag，再用自然语言补空间关系、接触受力与几何机制——**且按当前意图按需启用，凡与核心视觉目标冲突的默认件（如纯平/图底融合时的立体光源、媒介割裂时的统一环境光）必须主动留空不写**。
   - 不强行划分“常规/抽象”题材，编译前统一对照 **NAI 5 条顽固默认惯性**（抢镜居中与转身直视 / 双向立体光影与影棚自动补光 / 商业精修统一 / 填满修补 / 3D 实体化与异质抽象构成退化为日常活体）做机械化减法、负权精准剥离、Quality Tags / UC 预设 / **V5 `Effort (High / Medium)`** 开关分流，并引入**低频核心机制单块高权放行红线（`1.8–4.0`）**与 **NAI 分流版「强先验三重解绑协议」**（禁词库外散文否定如 `no halo` / `rather than ...`，保留 `no shoes` / `no headwear` 等词库原生规范词）。
@@ -46,9 +46,9 @@
   - **正向质量 / 评分 / 元信息 / 年代词由用户手动管理**（不自动补 `masterpiece` 等，有字必提醒关官网 Quality Tags 开关）；
   - **统一数字双冒号权重** `1.2::xxx::`（数字结尾闭合前必加逗号 `, ::` 防爆图），按需输出精简规范 UC 候选并自动剔除冲突项；
   - **参考图反推铁律**：正面绝不带原画师名，原画风未选先问再交最终稿；单图修改绝不跨图污染。
-- **独家双引擎工具链（离线法典 + 实时词库校验）**
+- **独家双引擎工具链（按需离线法典 + 单轮紧凑词库校验）**
   - 自带 39,498 条离线法典快照（`scripts/site_reference.py`），按需检索 13 本法典、构图与画风教程；
-  - 直连 Aaalice NAI Launcher 本地 Danbooru/e621/中文/共现数据库（`scripts/tag_lookup.py` 或内置助手 `search_tags`），交付前自动查别名、错拼、NAI 专用词与语法警告。
+  - 直连 Aaalice NAI Launcher 本地 Danbooru/e621/中文/共现数据库（`scripts/tag_lookup.py` 或内置助手 `search_tags`），支持 `--stdin --compact` 免临时文件单轮紧凑校验、自动拦截裸词撞画师陷阱（`artist_trap`）、按需 `--with-related` 共现排雷、多词批量 `tag` 查询与语法检查。
 
 ---
 
@@ -87,7 +87,7 @@
 
 ### 方式一：Aaalice NAI Launcher 导入（推荐）
 
-1. 从本仓库 **Releases** 下载最新的 `nai-prompt-craft-v3.4.1-aaalice.zip`（或克隆仓库后按下方命令自行打包）。
+1. 从本仓库 **Releases** 下载最新的 `nai-prompt-craft-v3.4.2-aaalice.zip`（或克隆仓库后按下方命令自行打包）。
 2. 打开 [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher)，在技能管理中直接导入该 ZIP 压缩包即可（升级时替换旧版，避免同时启用多套同类规则）。
 3. 在内置助手中会自动调用 `search_tags` 完成词库核对。
 
@@ -136,11 +136,11 @@ python -X utf8 scripts/site_reference.py search "滑冰" --book raven_compositio
 python -X utf8 scripts/site_reference.py search --book raven_composition --id raven_composition-3062 --full
 python -X utf8 scripts/site_reference.py audit
 
-# 本地 Launcher 词库校验与反查
+# 本地 Launcher 词库单轮紧凑校验与反查
 python -X utf8 scripts/tag_lookup.py meta
-python -X utf8 scripts/tag_lookup.py lint --file draft.txt
+python -X utf8 scripts/tag_lookup.py lint --stdin --compact --with-related "blending" < draft.txt
 python -X utf8 scripts/tag_lookup.py zh "过膝袜"
-python -X utf8 scripts/tag_lookup.py tag "thighhighs"
+python -X utf8 scripts/tag_lookup.py tag "thighhighs, blending"
 python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 ```
 
@@ -148,6 +148,7 @@ python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 
 ## 版本演进摘要
 
+- **`v3.4.2`**：完成真实会话日志耗时复盘与工程/创作双轨提效——① **`tag_lookup.py` 排雷修复与单轮管道升级**：修复裸写词（未加 `artist:`）直接或经别名撞上画师词条时误标 `ok` 或诱导改成画师名的漏洞（如 `fuchsia`、`2d → nidy`，现统一拦截为 `artist_trap`）；将已剔除的 `Base Prompt:` 等合法栏名拆入独立 `stripped_labels`，避免混入 `warnings` 引发反复改稿；新增 `--stdin`、`--compact` 与按需 `--with-related` 单轮紧凑校验及多词批量 `tag`，消除反复创建/编辑/删除临时草稿文件与重复查词往返；② **执行顺序与按需检索收敛**：先识别用户已指定或已委托自决的选择，将剩余改变主体/动作/构图/画风归属的关键分叉合并早问；主档默认自足直行，按画面实际冲突处理对应惯性与参考章节（不设机械篇数/条数死上限，亦不在多套词库间重复叠查或盲跑慢速识图/常规裁图脚本），整串校验严格只自动修本次授权范围内的词条；③ **点子层单帧画面发散与单帧自足**：求主题时先给 1–2 句可见单帧画面再按选中项展开构图底盘，“换一批”切换画面成立方式或情绪频道，单幅叙事与搞笑严守删去前后文仍一眼成立的单帧自足法则。
 - **`v3.4.1`**：用三条底层公理消除刚性数字切线与材质枚举——① **去枚举化的「构成媒介 `X` vs 借形轮廓 `Y`」生成式反转法则**：移除“云/水/火/烟”固定名单，凡构成画面的实际媒介/光效/笔触/离散群 `X` 异于所借形态 `Y` 的日常实体，统一以 `X` 作语法主语、顺 `X` 物理光学本性写边缘层次并动态剥离 `Y` 的冲突默认表皮；② **相机光学可读度取代刚性 `<45%` 身高比例**：统一覆盖大风景远景与巨物/巨构容器（如巨型切割宝石）内嵌小比例人物及立绘带权 OC 串入图投影，同时自然豁免纵向占比小但镜头贴近的横卧/蹲姿近景与常规中景群像；③ **词库语境真值对齐**：明确区分词库原生高频 `no_*` 规范词（如 `no shoes`、`no headwear`）与散文否定句，区分全场景伪义毒词与语境错位词（补入画外三视图 `multiple views` vs 画内晶体/镜面反射 `reflection`、水下共现 `refraction` 与朝向别名 `reaching out`），并将母题物象化扩展至 `time` 等抽象主题防陈腐符号脑补。
 - **`v3.4.0`**：完成全库独立红队交叉审计与 Launcher 源码 / 官网文档逐项核验——① **根治出字双重提取 Bug**：经核对 Launcher `novelai_auto_text.dart` 与官方出字规范，废除会导致台词被抽两遍的无冒号 `Text"文案",`，升级为 **V5 载体句内单次双引号自动模式** + **最末尾空行 `Text: 文案` 手动模式**，`tag_lookup.py` 同步支持字面量前置剥离与 `text_no_colon` 预警；② **五条默认惯性实图强化**：补齐**纯流体/云雾生物“材质做语法主语 + 零实体器官词 + 首轮 `-2::feathers, wings, beak, cel shading, flat color, lineart::`”**（混搭构造体豁免）、**暗调夜景防影棚自动补光双向检查**（`-1.2::overexposure::`）及**纯背影/大俯仰角当前景别可见几何证据**；③ **官方新特性与边界校准**：补入 V5 **`Effort (High / Medium)` 档位机制**（Medium 锁 14 步并禁用自定义 UC）、V5 与 V4.5 在中文出字及 `Light` UC 预设上的代际差异、Launcher 纯文本 `|` 粘贴 6 框上限与 `Character N Undesired Content` 角色独立负面；④ **解锁 `no humans` 画面 `other` 框精准控位**、近大远小纵深图远景框独立去 `full body` 降权、任意指定对象局部保色（`spot color`）灰阶转换与全套 8 组实战范例重新过审。
 - **`v3.3.0`**：经 NAI V5 交叉核验与排雷后，精炼融入 6 项通用高价值方法论并做 NAI 原生化适配——新增 **NAI 分流版「强先验三重解绑协议」**（防正向写 `no halo` 欲盖弥彰，兼顾自带特征 IP 首轮负权）、**提示词瘦身优先删减顺序**（第一刀砍解释性元话语）、**创作叙事破口与情绪译物理量（防冗余护栏）**、**换画幅重算物理接触链与 NAI 手部防多指红线**、**同深度水平对位句与无人空景防英雄道具膨胀**、**看图反推防幻觉五纪律**（先问脸在不在 / 不确定清单降粒度 / 防误判饱和度与黑度 / 只偷一件 / 闭图反读）、**海报统一结构油墨与防吞字乱码**及**返图五栏收敛法（Keep / Amplify / Quiet / Remove / Add）**；毒词表增补 `nostalgic`（冷门同人游戏版权词）。

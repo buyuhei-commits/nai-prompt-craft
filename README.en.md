@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v3.4.1-blue" alt="Version v3.4.1">
+  <img src="https://img.shields.io/badge/Version-v3.4.2-blue" alt="Version v3.4.2">
   <img src="https://img.shields.io/badge/Target-NovelAI%20Diffusion%20V5%20%2F%20V4.5-purple" alt="NovelAI V5 / V4.5">
   <img src="https://img.shields.io/badge/Standard-Agent%20Skills-green" alt="Agent Skills">
   <img src="https://img.shields.io/badge/Launcher-Aaalice%20NAI%20Launcher-orange" alt="Aaalice NAI Launcher">
@@ -20,10 +20,10 @@ Built with progressive disclosure (a lean `SKILL.md` router + 9 orthogonal refer
 
 ## Key Features
 
-- **Three-Entry Routing + Two-Stage Director Gate (Human-in-the-Loop)**
-  - **Full Creation Mode** (vague theme/mood): Stage 1 defines a single focal point and proposes 2–3 thumbnail composition options differentiated by narrative perspective and emotional framing, then **hard-stops for your selection** (never rushing ahead to final tags in the same turn). Stage 2 compiles the chosen direction into NAI prompts.
-  - **Fast-Track Mode**: When composition/style is already settled or you ask for a direct prompt, skips Stage 1 and compiles straight to verified output.
-  - **Surgical Debug / Local Edit / Reverse Mode**: Locks untouched parts, applies minimal replacements, and never rewrites working sections.
+- **Three-Entry Routing + Early Fork Clarification + Two-Stage Director Gate**
+  - **Visual-First Theme Pitching & Single-Frame Self-Sufficiency**: When you ask for theme ideas, proposes 1–2 vivid single-frame visual sentences first before expanding composition tables; switching batches shifts the underlying visual mechanism or mood channel, and single-image gags/stories must pass the **single-frame test** (self-explanatory without before/after backstory). Once a theme is chosen without settled framing, Stage 1 proposes 2–3 differentiated composition options and **hard-stops for your pick** before Stage 2 compilation.
+  - **Early Fork Gate (Respecting Settled & Delegated Choices)**: Inherits settled or user-delegated choices directly, while bundling any remaining user-owned forks that alter subject, pose, composition, or reference art style into one concise upfront question before running heavy lookups.
+  - **Fast-Track & Exact Local Edits**: Skips Stage 1 when framing is already settled; locks unedited text character-for-character during targeted revisions (reporting out-of-scope lint notes without altering locked segments).
 - **Intent-Driven Two-Layer Compilation + 5-Inertia Checklist + Anti-Prior Decoupling**
   - Art-theory vocabulary stays strictly inside the planning phase. When compiling English prompts, the skill anchors **verified canonical Danbooru skeleton tags** first and adds concise natural language for layout, contact, and geometry—**strictly on-demand, intentionally omitting conflicting defaults** (such as 3D lighting paths for flat negative-space blending, or unified lighting for deliberately split 2D-on-photo media).
   - Instead of fragile "conventional vs. abstract" taxonomies or rigid genre/material lists, every prompt is checked against **5 fixed NovelAI dataset inertias** (camera-hogging & forced face-turn, bidirectional 3D shading & automatic dark-scene fill light, commercial-polish harmonization, blank/grain fill-in, and 3D-objectifying flat graphics or regressing non-standard/abstract media `X` back into default flesh/surfaces of borrowed form `Y`)—triggering surgical subtraction, targeted negative weights, `Quality Tags` / `UC Preset` / **V5 `Effort (High / Medium)`** switches, a **single-block high-weight gate (`1.8–4.0`)** strictly for low-post core mechanism tags, and a **NAI-adapted 3-step Anti-Prior Decoupling Protocol** (forbidding unindexed prose negations like `no halo` / `rather than ...` while keeping trained canonical `no_*` tags like `no shoes` and `no headwear`).
@@ -50,7 +50,7 @@ Built with progressive disclosure (a lean `SKILL.md` router + 9 orthogonal refer
   - **Reference reverse-prompting**: Never puts original artist names into positive prompts, asks before including original art style, and strictly isolates per-image edits from unrelated future images.
 - **Dual Local Toolchain (Python Stdlib Only)**
   - **Offline Reference Search** (`scripts/site_reference.py`): Queries 39,498 bundled codex entries across 13 collections, tutorials, and community notes directly from verified 4 MiB split archives in memory.
-  - **Local Tag Validation** (`scripts/tag_lookup.py` / `search_tags`): Read-only lookup against Aaalice NAI Launcher's Danbooru/e621, Chinese dictionary, and co-occurrence databases with text-literal pre-stripping, alias resolution, typo detection, NAI whitelist recognition, and syntax linting (`unclosed_weight`, `digit_before_close`, `legacy_weight`, `unclosed_randomizer`, `text_no_colon`, `field_label`).
+  - **Local Tag Validation** (`scripts/tag_lookup.py` / `search_tags`): Read-only lookup against Aaalice NAI Launcher's Danbooru/e621, Chinese dictionary, and co-occurrence databases with `--stdin --compact` temp-file-free single-pass validation, bare-word artist-collision trapping (`artist_trap`), targeted `--with-related` co-occurrence checks, batch `tag` lookup, `stripped_labels` header separation, and syntax linting (`unclosed_weight`, `digit_before_close`, `legacy_weight`, `unclosed_randomizer`, `text_no_colon`).
 
 ---
 
@@ -89,7 +89,7 @@ Built with progressive disclosure (a lean `SKILL.md` router + 9 orthogonal refer
 
 ### Option 1: Import into Aaalice NAI Launcher (Recommended)
 
-1. Download the latest `nai-prompt-craft-v3.4.1-aaalice.zip` from **Releases** (or package it locally using Option 3 below).
+1. Download the latest `nai-prompt-craft-v3.4.2-aaalice.zip` from **Releases** (or package it locally using Option 3 below).
 2. Open [Aaalice NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher) and import the ZIP archive in Skill Management (replace older versions rather than running two prompt-craft skills simultaneously).
 3. Inside Launcher's built-in assistant, tag checks run automatically via `search_tags`.
 
@@ -138,11 +138,11 @@ python -X utf8 scripts/site_reference.py search "滑冰" --book raven_compositio
 python -X utf8 scripts/site_reference.py search --book raven_composition --id raven_composition-3062 --full
 python -X utf8 scripts/site_reference.py audit
 
-# Local Launcher tag DB validation & lookup
+# Local Launcher compact tag DB validation & lookup
 python -X utf8 scripts/tag_lookup.py meta
-python -X utf8 scripts/tag_lookup.py lint --file draft.txt
+python -X utf8 scripts/tag_lookup.py lint --stdin --compact --with-related "blending" < draft.txt
 python -X utf8 scripts/tag_lookup.py zh "过膝袜"
-python -X utf8 scripts/tag_lookup.py tag "thighhighs"
+python -X utf8 scripts/tag_lookup.py tag "thighhighs, blending"
 python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 ```
 
@@ -150,6 +150,7 @@ python -X utf8 scripts/tag_lookup.py related "school uniform, pleated skirt"
 
 ## Changelog Highlights
 
+- **`v3.4.2`**: Telemetry-driven workflow & toolchain efficiency upgrade paired with creative ideation refinements—(1) **`tag_lookup.py` Artist-Trap Fix & Single-Pass Stdin/Compact Pipeline**: catches bare tags without `artist:` that directly or via alias hit artist entries (e.g., `fuchsia`, `2d → nidy`) as `artist_trap` instead of returning `ok` or advising replacement with an artist name; separates recognized section headers (`Base Prompt:`, `Character N:`) into `stripped_labels` so valid headers never pollute `warnings`; adds `--stdin`, `--compact`, targeted `--with-related`, and multi-tag batch `tag` queries to eliminate multi-step temp-file loops and redundant lookups; (2) **Upfront Fork Gate & Conflict-Driven Lookup Scope**: honors settled and user-delegated choices while asking remaining composition/pose/style forks upfront before running full compilation; defaults to self-sufficient `SKILL.md` execution and checks only conflict-relevant reference sections and inertias without rigid count caps, redundant multi-DB queries, slow auto-tagger detours, or unnecessary image-cropping scripts, while keeping automatic lint fixes strictly inside authorized edit scopes; (3) **Visual-First Theme Pitching & Single-Frame Self-Sufficiency**: pitches 1–2 vivid single-frame visuals first on theme requests, shifts visual mechanisms or mood channels when asked for a fresh batch, and enforces single-frame self-sufficiency for standalone gags and narrative moments.
 - **`v3.4.1`**: Replaced rigid cutoffs and material lists with three unified first-principles axioms—(1) **De-enumerated Medium-`X` vs. Form-`Y` Subject Inversion**: generalized Inertia ⑤ beyond cloud/water/fire/smoke to any unconventional or abstract medium (light, ink, particle swarms, brushstrokes, fragments), making actual medium `X` the grammatical subject, following `X`'s own optical/edge physics, and dynamically stripping conflicting default surfaces of borrowed form `Y`; (2) **Camera Optical Legibility over Rigid `<45%` Height Cutoffs**: unified wide landscapes and small figures inside colossal containers (such as giant faceted gems) plus portrait-OC projection while naturally sparing horizontal lying/crouching close-ups and normal multi-character medium shots; (3) **Corpus Ground-Truth Alignment**: distinguished trained canonical `no_*` tags (`no shoes`, `no headwear`) from free-prose negations, separated all-context poison tags from context-mismatch tags (`multiple views` turnaround sheets vs. in-scene `reflection`, underwater-skewed `refraction`, `reaching out` vs. `reaching`), and broadened abstract-theme objectification (e.g., `time` → facet/spatial geometry instead of cliché clocks).
 - **`v3.4.0`**: Full independent red-team cross-audit verified against Aaalice NAI Launcher's Dart source and NovelAI official docs—(1) **Fixed Double Text Extraction**: verified in `novelai_auto_text.dart` that colonless `Text"..."` alongside inline quotes extracts text twice; upgraded to **V5 single-inline-quote auto mode** + **trailing blank-line `Text: ...` manual mode**, with pre-tokenization literal stripping and `text_no_colon` warnings in `tag_lookup.py`; (2) **Live-Tested 5-Inertia Upgrades**: added **material-as-grammatical-subject + zero solid anatomy + round-1 `-2::feathers, wings, beak, cel shading, flat color, lineart::`** for pure cloud/water/fire creatures (exempting intentional hybrids), **bidirectional dark-scene fill-light suppression** (`-1.2::overexposure::`), and **shot-matched visible geometry evidence** for pure back views and extreme angles; (3) **Official V5 `Effort` & V4.5 Calibration**: integrated V5 **`Effort (High vs. Medium)`** awareness (Medium locks 14 steps / Euler A and disables custom UC), V4.5 English-only text & `None` UC differences, Launcher `|` 6-character paste cap, and per-character `Character N Undesired Content`; (4) **Unlocked `other` Custom Positioning for `no humans` Subjects**, generalized distant-box down-weighting for foreground+background depth shots, expanded half-monochrome rules to arbitrary `spot color` targets, and re-linted all 8 examples.
 - **`v3.3.0`**: Red-teamed and adapted 6 high-signal prompt-craft disciplines specifically for NovelAI V5 (filtering out MOSS-specific pitfalls like finger-counting, metric cm units, and off-frame color-reference noun leaks): added a **NAI-branching 3-step Anti-Prior Decoupling Protocol**, **prompt trimming priority order** (cutting meta-commentary first), **narrative-breach ideation & guarded emotion-to-geometry translation**, **aspect-ratio contact-chain recalculation & NAI hand safety rules**, **same-depth horizontal scale anchors & empty-scene anti-prop-inflation**, **5 anti-hallucination reverse-prompting rules** (face-visibility check, uncertainty down-granularity, saturation/black-level bias guard, steal-one-decision rule, blind back-reading), **unified structural ink & partial-occlusion text protection**, and **5-column feedback convergence (Keep / Amplify / Quiet / Remove / Add)**; added `nostalgic` to the Danbooru poison-tag table.
